@@ -1,6 +1,0 @@
-{#- Page heading with the owner's edit link. Expects `page` (a PageLink). -#}
-{%- import "_icons.html" as ui -%}
-<div class="page-head">
-  <h1>{{ page.title }}</h1>
-  <a class="edit" href="{{ page.edit_href }}" title="Opens the owner screen (login required)">{{ ui.icon("pencil", "icon", 16) }}Edit</a>
-</div>

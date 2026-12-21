@@ -9,15 +9,13 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY app ./app
-COPY scripts ./scripts
-COPY data ./data
 
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
 
-EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')" || exit 1
+EXPOSE 8001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz')" || exit 1
 
-# Load starter data on the first start only (owner edits live in the database), then serve.
-CMD ["sh", "-c", "python -m scripts.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
+# Stateless: no database, no seed. Only the backend should be able to reach this port.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]

@@ -1,18 +1,19 @@
-"""Tool definitions for the LLM and the dispatcher that runs them.
+"""The tools the model may call: names, descriptions and argument schemas.
 
+The backend (drift-studio-backend, app/chat/tools.py) runs them against the
+database; this service only describes them. Both sides must agree on the names.
 Tool order is fixed so the request prefix stays byte-identical (prompt caching).
 """
 
-import json
-from dataclasses import dataclass
-from datetime import date, datetime
-from typing import Any, Callable
+from typing import Any
 
-from sqlalchemy.orm import Session
-
-from app.assistant import handoff
-from app.facts import queries
-from app.manage import announcements, bookings
+# Allowed values the backend also checks.
+STUDIO_TOPICS = ("location", "contact", "social", "hours", "class_booking", "about")
+POLICY_TOPICS = (
+    "permitted_use", "events", "short_notice", "payment", "cancellation", "rescheduling", "studio_use", "inclusions", "revocation",
+)
+HANDOFF_REASONS = ("payment", "complaint", "refund", "special_request", "event", "short_notice", "unclear")
+ONLINE_PURPOSES = ("dance_rehearsal", "photo_shoot", "video_shoot")
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -24,7 +25,7 @@ TOOLS: list[dict[str, Any]] = [
         ),
         "input_schema": {
             "type": "object",
-            "properties": {"topic": {"type": "string", "enum": list(queries.STUDIO_TOPICS)}},
+            "properties": {"topic": {"type": "string", "enum": list(STUDIO_TOPICS)}},
             "required": ["topic"],
             "additionalProperties": False,
         },
@@ -89,7 +90,7 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Get rental rules: permitted use, events, short notice, payment, cancellation, rescheduling, studio use, revocation.",
         "input_schema": {
             "type": "object",
-            "properties": {"topic": {"type": "string", "enum": list(queries.POLICY_TOPICS)}},
+            "properties": {"topic": {"type": "string", "enum": list(POLICY_TOPICS)}},
             "additionalProperties": False,
         },
     },
@@ -117,7 +118,7 @@ TOOLS: list[dict[str, Any]] = [
                 "start_time": {"type": "string", "description": "24h HH:MM"},
                 "duration_hours": {"type": "number"},
                 "pax": {"type": "integer", "minimum": 1},
-                "purpose": {"type": "string", "enum": [*handoff.ONLINE_PURPOSES, "event", "other"]},
+                "purpose": {"type": "string", "enum": [*ONLINE_PURPOSES, "event", "other"]},
                 "purpose_detail": {"type": "string", "description": "Short description in the visitor's words"},
                 "space_id": {"type": "string", "description": "Optional, from get_rental_info"},
                 "name": {"type": "string"},
@@ -138,7 +139,7 @@ TOOLS: list[dict[str, Any]] = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "reason": {"type": "string", "enum": list(handoff.HANDOFF_REASONS)},
+                "reason": {"type": "string", "enum": list(HANDOFF_REASONS)},
                 "question": {"type": "string", "description": "One-paragraph summary of what the visitor needs"},
                 "name": {"type": "string"},
                 "contact": {"type": "string", "description": "Mobile number, email or IG handle the visitor gave"},
@@ -181,59 +182,3 @@ OPENAI_TOOLS: list[dict[str, Any]] = [
     }
     for t in TOOLS
 ]
-
-
-@dataclass
-class ToolContext:
-    db: Session
-    conversation_id: str | None
-    now: datetime  # studio-local, naive
-
-
-def _handlers() -> dict[str, Callable[[ToolContext, dict[str, Any]], dict[str, Any]]]:
-    return {
-        "get_studio_info": lambda c, a: queries.get_studio_info(c.db, a.get("topic", "")),
-        "search_classes": lambda c, a: queries.search_classes(
-            c.db, c.now, a.get("date_from"), a.get("date_to"), a.get("coach"), a.get("style")
-        ),
-        "get_camps": lambda c, a: queries.get_camps(c.db, c.now.date(), a.get("status")),
-        "get_rental_info": lambda c, a: queries.get_rental_info(c.db, a.get("venue_id"), a.get("pax")),
-        "estimate_rental_cost": lambda c, a: queries.estimate_rental_cost(c.db, a.get("space_id", ""), float(a.get("hours", 0))),
-        "get_rental_policies": lambda c, a: queries.get_rental_policies(c.db, a.get("topic")),
-        "get_faq": lambda c, a: queries.get_faq(c.db, a.get("query", "")),
-        "save_rental_inquiry": lambda c, a: handoff.save_rental_inquiry(c.db, c.conversation_id, c.now, a),
-        "handoff_to_staff": lambda c, a: handoff.handoff_to_staff(c.db, c.conversation_id, a),
-        "get_booked_times": _booked_times,
-        "get_announcements": lambda c, a: {
-            "announcements": [
-                {"message": n.message, "until": n.ends_on.isoformat() if n.ends_on else None}
-                for n in announcements.active(c.db, c.now.date())
-            ]
-        },
-    }
-
-
-def _booked_times(ctx: "ToolContext", args: dict[str, Any]) -> dict[str, Any]:
-    try:
-        on = date.fromisoformat(str(args.get("date", "")))
-    except ValueError:
-        return {"error": "date must be YYYY-MM-DD"}
-    return {
-        "date": on.isoformat(),
-        "booked": bookings.booked_times(ctx.db, on, args.get("space_id") or None),
-        "note": "Only booked times are listed. Never say a time is free or available; staff confirm availability.",
-    }
-
-
-def run_tool(ctx: ToolContext, name: str, args: Any) -> tuple[str, bool]:
-    """Run one tool. Returns (JSON text for the tool_result, is_error)."""
-    if name not in TOOL_NAMES:
-        return json.dumps({"error": f"unknown tool {name}"}), True
-    if not isinstance(args, dict):
-        return json.dumps({"error": "tool input must be an object"}), True
-    try:
-        result = _handlers()[name](ctx, args)
-    except (TypeError, ValueError) as exc:
-        ctx.db.rollback()
-        return json.dumps({"error": f"invalid input: {exc}"}), True
-    return json.dumps(result, ensure_ascii=False, default=str), "error" in result

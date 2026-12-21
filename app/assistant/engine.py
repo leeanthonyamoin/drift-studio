@@ -1,28 +1,25 @@
-"""Channel-agnostic conversation engine (OpenAI Chat Completions + function tools).
+"""One assistant turn: the conversation so far in, the next messages out.
 
-Every channel (web chat now; Chatwoot / Messenger / IG later) calls
-`handle_message` with a Conversation and the visitor's text and gets a reply.
+Stateless. The backend (drift-studio-backend) stores every message, runs the
+tools the model asks for and calls again with their results. Nothing here
+touches a database or calls the backend.
 
-Each stored Message holds one Chat Completions message dict exactly as it is
-sent to the API, and history is only ever appended to. The stable system
-prompt is not stored: it is prepended on every request so the prefix stays
-identical for OpenAI's automatic prompt caching.
+On a new visitor message (the history ends with a user message), a system note
+with the current Manila time is added before the model's reply. The stable
+system prompt is never stored: it is prepended on every request so the prefix
+stays identical for OpenAI's automatic prompt caching.
 """
 
-import json
 import logging
-import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Protocol
 
 import openai
-from sqlalchemy.orm import Session
 
 from app.assistant.prompts import SYSTEM_PROMPT, time_context
-from app.assistant.tools import OPENAI_TOOLS, ToolContext, run_tool
+from app.assistant.tools import OPENAI_TOOLS
 from app.config import Settings, get_settings
-from app.models import Conversation, Message, utcnow
 
 log = logging.getLogger(__name__)
 
@@ -31,10 +28,6 @@ FALLBACK_REPLY = (
     "Drift Studio's owner directly."
 )
 ERROR_REPLY = "Sorry, I'm having trouble right now. Please try again in a bit."
-TURN_LIMIT_REPLY = (
-    "This chat has reached its message limit. Please start a new chat, or message the studio "
-    "Drift Studio's owner directly."
-)
 
 
 class CompletionsClient(Protocol):
@@ -44,32 +37,24 @@ class CompletionsClient(Protocol):
 
 
 @dataclass
-class EngineReply:
-    text: str
-    tools_called: list[str] = field(default_factory=list)
+class Appended:
+    """One message for the backend to store, with what the model reported about it."""
+
+    message: dict[str, Any]
+    stop_reason: str | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
 
 
-def new_conversation(db: Session, channel: str = "web", external_id: str | None = None, ip_hash: str | None = None) -> Conversation:
-    conv = Conversation(id=str(uuid.uuid4()), channel=channel, external_id=external_id, ip_hash=ip_hash)
-    db.add(conv)
-    db.commit()
-    return conv
+@dataclass
+class Turn:
+    append: list[Appended] = field(default_factory=list)
+    reply: str | None = None  # None while the last appended message asks for tools
 
-
-def _history(conv: Conversation) -> list[dict[str, Any]]:
-    return [m.content for m in conv.messages]
-
-
-def _append(db: Session, conv: Conversation, message: dict[str, Any], response: Any = None) -> None:
-    msg = Message(conversation_id=conv.id, role=message["role"], content=message)
-    if response is not None:
-        msg.stop_reason = response.choices[0].finish_reason
-        usage = getattr(response, "usage", None)
-        if usage is not None:
-            msg.input_tokens = usage.prompt_tokens
-            msg.output_tokens = usage.completion_tokens
-    conv.messages.append(msg)
-    db.flush()
+    @property
+    def tool_names(self) -> list[str]:
+        last = self.append[-1].message if self.append else {}
+        return [c["function"]["name"] for c in last.get("tool_calls") or []]
 
 
 def _assistant_message(choice_message: Any) -> dict[str, Any]:
@@ -84,7 +69,7 @@ def _assistant_message(choice_message: Any) -> dict[str, Any]:
     return out
 
 
-def _format_now(now: datetime) -> str:
+def format_now(now: datetime) -> str:
     return now.strftime("%A, %d %B %Y, %I:%M %p").replace(" 0", " ")
 
 
@@ -115,75 +100,55 @@ class Engine:
             kwargs["reasoning_effort"] = self.settings.openai_reasoning_effort
         return self.client.create(**kwargs)
 
-    def handle_message(self, db: Session, conv: Conversation, text: str, now: datetime | None = None) -> EngineReply:
-        """`now` is studio-local (naive). Commits the conversation before returning."""
-        now = now or datetime.now(self.settings.tz).replace(tzinfo=None)
+    def take_turn(self, messages: list[dict[str, Any]], now: datetime) -> Turn:
+        """`now` is studio-local (naive). Always returns a Turn the backend can store as-is."""
+        turn = Turn()
+        if messages and messages[-1].get("role") == "user":
+            turn.append.append(Appended({"role": "system", "content": time_context(format_now(now))}))
 
-        if conv.turn_count >= self.settings.max_turns_per_conversation:
-            return EngineReply(TURN_LIMIT_REPLY)
+        try:
+            response = self._create([*messages, *(a.message for a in turn.append)])
+        except openai.RateLimitError:
+            log.warning("openai rate limited")
+            return self._canned(turn, ERROR_REPLY)
+        except openai.APIStatusError as exc:
+            log.error("openai API error %s: %s", exc.status_code, exc.message)
+            return self._canned(turn, ERROR_REPLY)
+        except openai.APIConnectionError:
+            log.error("openai connection error")
+            return self._canned(turn, ERROR_REPLY)
+        except openai.OpenAIError as exc:
+            log.error("could not call OpenAI (%s); are OPENAI_API_KEY and OPENAI_MODEL set?", exc)
+            return self._canned(turn, ERROR_REPLY)
 
-        conv.turn_count += 1
-        conv.last_message_at = utcnow()
-        _append(db, conv, {"role": "user", "content": text})
-        _append(db, conv, {"role": "system", "content": time_context(_format_now(now))})
-        db.commit()
+        choice = response.choices[0]
+        if choice.finish_reason == "content_filter" or getattr(choice.message, "refusal", None):
+            log.info("refusal or content filter")
+            return self._canned(turn, FALLBACK_REPLY)
 
-        ctx = ToolContext(db=db, conversation_id=conv.id, now=now)
-        tools_called: list[str] = []
+        message = _assistant_message(choice.message)
+        usage = getattr(response, "usage", None)
+        turn.append.append(
+            Appended(
+                message,
+                stop_reason=choice.finish_reason,
+                input_tokens=usage.prompt_tokens if usage else None,
+                output_tokens=usage.completion_tokens if usage else None,
+            )
+        )
+        if message.get("tool_calls"):
+            return turn
 
-        for _ in range(self.settings.max_tool_rounds):
-            try:
-                response = self._create(_history(conv))
-            except openai.RateLimitError:
-                log.warning("openai rate limited")
-                return self._finish(db, conv, ERROR_REPLY, tools_called)
-            except openai.APIStatusError as exc:
-                log.error("openai API error %s: %s", exc.status_code, exc.message)
-                return self._finish(db, conv, ERROR_REPLY, tools_called)
-            except openai.APIConnectionError:
-                log.error("openai connection error")
-                return self._finish(db, conv, ERROR_REPLY, tools_called)
-            except openai.OpenAIError as exc:
-                log.error("could not call OpenAI (%s); are OPENAI_API_KEY and OPENAI_MODEL set?", exc)
-                return self._finish(db, conv, ERROR_REPLY, tools_called)
+        reply = (message.get("content") or "").strip()
+        if not reply:
+            turn.append[-1] = Appended({"role": "assistant", "content": FALLBACK_REPLY}, stop_reason=choice.finish_reason)
+            reply = FALLBACK_REPLY
+        turn.reply = reply
+        return turn
 
-            choice = response.choices[0]
-            if choice.finish_reason == "content_filter" or getattr(choice.message, "refusal", None):
-                log.info("refusal or content filter in conversation %s", conv.id)
-                return self._finish(db, conv, FALLBACK_REPLY, tools_called)
-
-            message = _assistant_message(choice.message)
-            _append(db, conv, message, response)
-
-            if message.get("tool_calls"):
-                for call in message["tool_calls"]:
-                    name = call["function"]["name"]
-                    tools_called.append(name)
-                    try:
-                        args = json.loads(call["function"]["arguments"] or "{}")
-                    except json.JSONDecodeError:
-                        output = json.dumps({"error": "arguments were not valid JSON"})
-                    else:
-                        output, _ = run_tool(ctx, name, args)
-                    _append(db, conv, {"role": "tool", "tool_call_id": call["id"], "content": output})
-                db.commit()
-                continue
-
-            reply = (message.get("content") or "").strip()
-            db.commit()
-            return EngineReply(reply or FALLBACK_REPLY, tools_called)
-
-        log.warning("tool round limit reached in conversation %s", conv.id)
-        return self._finish(db, conv, ERROR_REPLY, tools_called)
-
-    def _finish(self, db: Session, conv: Conversation, text: str, tools_called: list[str]) -> EngineReply:
-        """Record a canned reply as an assistant turn so the history stays well-formed."""
-        last = conv.messages[-1].content if conv.messages else None
-        if last and last.get("role") == "assistant" and last.get("tool_calls"):
-            # Tool calls with no results yet: answer them so the history stays valid.
-            for call in last["tool_calls"]:
-                _append(db, conv, {"role": "tool", "tool_call_id": call["id"], "content": json.dumps({"error": "aborted"})})
-        if not conv.messages or conv.messages[-1].role != "assistant" or conv.messages[-1].content.get("tool_calls"):
-            _append(db, conv, {"role": "assistant", "content": text})
-        db.commit()
-        return EngineReply(text, tools_called)
+    @staticmethod
+    def _canned(turn: Turn, text: str) -> Turn:
+        """End the turn with a fixed reply, stored as an assistant message so the history stays valid."""
+        turn.append.append(Appended({"role": "assistant", "content": text}))
+        turn.reply = text
+        return turn

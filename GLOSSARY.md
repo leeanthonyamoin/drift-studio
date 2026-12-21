@@ -1,6 +1,6 @@
 # Drift Studio Assistant
 
-A chat assistant for Drift Studio, a dance studio that offers classes, workshops, Zumba and studio rental. It answers from the owner's confirmed facts and passes everything else to staff.
+The chat assistant for Drift Studio, a dance studio that offers classes, workshops, Zumba and studio rental. It answers from the owner's confirmed Facts and passes everything else to staff.
 
 ## Studio offerings
 
@@ -39,7 +39,7 @@ Paid use of a Space for a rehearsal, photo shoot or video shoot. Only the studio
 _Avoid_: Booking, reservation (for anything the assistant does)
 
 **Event**:
-Any use of a Space other than a rehearsal or shoot, such as a party or performance. Drift Studio rented for events, but they always go to staff.
+Any use of a Space other than a rehearsal or shoot, such as a party or performance. Drift Studio rents for events, but they always go to staff.
 _Avoid_: Party, function
 
 **Booking**:
@@ -57,7 +57,7 @@ A piece of studio information the owner has confirmed and that the assistant may
 _Avoid_: Knowledge, info
 
 **Unverified Fact**:
-Information not yet confirmed (marked TODO_VERIFY in data/studio.json). The assistant never states it.
+Information the owner has not confirmed yet. The assistant never states it.
 _Avoid_: Guess, assumption, TBD
 
 **Lead**:
