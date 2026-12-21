@@ -1,0 +1,91 @@
+// Typed calls to the backend. Shapes come from src/api/schema.d.ts, generated from the
+// backend's OpenAPI schema with `npm run gen:api`. Never edit the generated file by hand.
+
+import { del, get, patch, post, put } from "./client";
+import type { components } from "./schema";
+
+export { ApiError } from "./client";
+
+type S = components["schemas"];
+export type Home = S["HomeOut"];
+export type Schedule = S["ClassScheduleOut"];
+export type ScheduleClass = S["ScheduleClass"];
+export type Contact = S["ContactOut"];
+export type Rental = S["RentalOut"];
+export type Faqs = S["FaqsOut"];
+export type Owner = S["OwnerOut"];
+export type Summary = S["SummaryOut"];
+export type Lead = S["LeadOut"];
+export type Leads = S["LeadsOut"];
+export type ConversationSummary = S["ConversationSummary"];
+export type Conversation = S["ConversationOut"];
+export type OwnerClass = S["ClassOut"];
+export type ClassIn = S["ClassIn"];
+export type BookingSchedule = S["BookingScheduleOut"];
+export type Booking = S["BookingOut"];
+export type BookingIn = S["BookingIn"];
+export type StudioDetails = S["StudioOut"];
+export type Venue = S["VenueOut"];
+export type Space = S["SpaceOut"];
+export type VenueIn = S["VenueIn"];
+export type SpaceIn = S["SpaceIn"];
+export type OwnerFaq = S["FaqOut"];
+export type FaqIn = S["FaqIn"];
+export type OwnerAnnouncement = S["AnnouncementOut"];
+export type AnnouncementIn = S["AnnouncementIn"];
+export type DataHealth = S["DataHealthOut"];
+export type Embed = S["EmbedOut"];
+
+export const publicApi = {
+  home: () => get<Home>("/public/home"),
+  classes: () => get<Schedule>("/public/classes"),
+  contact: () => get<Contact>("/public/contact"),
+  rental: () => get<Rental>("/public/rental"),
+  faqs: () => get<Faqs>("/public/faqs"),
+};
+
+export const authApi = {
+  login: (username: string, password: string) => post<Owner>("/auth/login", { username, password }),
+  logout: () => post<void>("/auth/logout"),
+  me: () => get<Owner>("/auth/me"),
+};
+
+export const ownerApi = {
+  summary: () => get<Summary>("/owner/summary"),
+
+  leads: (kind?: string) => get<Leads>(kind ? `/owner/leads?kind=${encodeURIComponent(kind)}` : "/owner/leads"),
+  setLeadStatus: (id: number, status: string) => patch<Lead>(`/owner/leads/${id}`, { status }),
+  deleteLead: (id: number) => del(`/owner/leads/${id}`),
+  conversations: () => get<ConversationSummary[]>("/owner/conversations"),
+  conversation: (id: string) => get<Conversation>(`/owner/conversations/${encodeURIComponent(id)}`),
+  deleteConversation: (id: string) => del(`/owner/conversations/${encodeURIComponent(id)}`),
+
+  classes: () => get<OwnerClass[]>("/owner/classes"),
+  addClass: (body: ClassIn) => post<OwnerClass>("/owner/classes", body),
+  saveClass: (id: number, body: ClassIn) => put<OwnerClass>(`/owner/classes/${id}`, body),
+  removeClass: (id: number) => del(`/owner/classes/${id}`),
+
+  bookings: () => get<BookingSchedule>("/owner/bookings"),
+  addBooking: (body: BookingIn) => post<Booking>("/owner/bookings", body),
+  removeBooking: (id: number) => del(`/owner/bookings/${id}`),
+  bookRequest: (leadId: number, spaceId: string | null) =>
+    post<Booking>(`/owner/bookings/from-request/${leadId}`, { space_id: spaceId }),
+
+  studio: () => get<StudioDetails>("/owner/studio"),
+  saveFacts: (values: Record<string, string>) => patch<{ changed: number }>("/owner/studio/facts", { values }),
+  saveVenue: (id: string, body: VenueIn) => put<Venue>(`/owner/studio/venues/${encodeURIComponent(id)}`, body),
+  saveSpace: (id: string, body: SpaceIn) => put<Space>(`/owner/studio/spaces/${encodeURIComponent(id)}`, body),
+
+  faqs: () => get<OwnerFaq[]>("/owner/faqs"),
+  addFaq: (body: FaqIn) => post<OwnerFaq>("/owner/faqs", body),
+  saveFaq: (id: string, body: FaqIn) => put<OwnerFaq>(`/owner/faqs/${encodeURIComponent(id)}`, body),
+  deleteFaq: (id: string) => del(`/owner/faqs/${encodeURIComponent(id)}`),
+
+  announcements: () => get<OwnerAnnouncement[]>("/owner/announcements"),
+  addAnnouncement: (body: AnnouncementIn) => post<OwnerAnnouncement>("/owner/announcements", body),
+  removeAnnouncement: (id: number) => del(`/owner/announcements/${id}`),
+
+  dataHealth: () => get<DataHealth>("/owner/data-health"),
+  sync: () => post<unknown>("/owner/sync"),
+  embed: () => get<Embed>("/owner/embed"),
+};

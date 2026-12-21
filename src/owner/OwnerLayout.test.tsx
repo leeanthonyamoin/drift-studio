@@ -1,0 +1,76 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router";
+
+import { mockApi } from "../test/fetch";
+import { OwnerLayout, useOwner } from "./OwnerLayout";
+
+function Screen() {
+  const { owner, run } = useOwner();
+  return (
+    <>
+      <p>Signed in as {owner.username}</p>
+      <button onClick={() => run(() => Promise.reject(new Error("x")), "never")}>Fail</button>
+    </>
+  );
+}
+
+function show() {
+  render(
+    <MemoryRouter initialEntries={["/owner"]}>
+      <Routes>
+        <Route path="owner" element={<OwnerLayout />}>
+          <Route index element={<Screen />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+test("no session shows the login form; logging in opens the screen", async () => {
+  let loggedIn = false;
+  const fetch = mockApi({
+    "GET /auth/me": () => (loggedIn ? { body: { username: "admin" } } : { status: 401, body: { detail: "Please log in." } }),
+    "POST /auth/login": (init) => {
+      const { password } = JSON.parse(String(init?.body));
+      if (password !== "right") return { status: 401, body: { detail: "Wrong username or password." } };
+      loggedIn = true;
+      return { body: { username: "admin" } };
+    },
+  });
+  show();
+  const user = userEvent.setup();
+  await user.type(await screen.findByLabelText("Password"), "wrong");
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Wrong username or password.");
+  expect(screen.getByLabelText("Password")).toHaveValue("");
+
+  await user.type(screen.getByLabelText("Password"), "right");
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+  expect(await screen.findByText("Signed in as admin")).toBeInTheDocument();
+  expect(screen.getByRole("navigation", { name: "Owner screens" })).toBeInTheDocument();
+  expect(fetch.mock.calls.some(([url]) => url === "/api/v1/auth/login")).toBe(true);
+});
+
+test("an existing session goes straight in, and failed actions flash an error", async () => {
+  mockApi({ "GET /auth/me": { body: { username: "admin" } } });
+  show();
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Fail" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong.");
+});
+
+test("a server with owner login switched off says so", async () => {
+  mockApi({ "GET /auth/me": { status: 404, body: { detail: "Owner login is switched off." } } });
+  show();
+  expect(await screen.findByRole("alert")).toHaveTextContent(/switched off/);
+});
+
+test("log out ends the session", async () => {
+  const fetch = mockApi({ "GET /auth/me": { body: { username: "admin" } }, "POST /auth/logout": { status: 204 } });
+  show();
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Log out" }));
+  expect(await screen.findByRole("button", { name: "Log in" })).toBeInTheDocument();
+  expect(fetch.mock.calls.some(([url, init]) => url === "/api/v1/auth/logout" && init?.method === "POST")).toBe(true);
+});
