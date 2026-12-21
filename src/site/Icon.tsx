@@ -15,7 +15,20 @@ const PATHS = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
   check: <path d="m5 12 5 5 9-10" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  facebook: <path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5H14l.5-3.5h-3V8a1 1 0 0 1 1-1H15z" />,
+  instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></>,
+  tiktok: <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.6 2.4 4.4 5 4.6" />,
 };
+
+/** Social networks we have an icon for (keys as the backend sends them). */
+export const SOCIAL_ICONS: Record<string, IconName> = { facebook: "facebook", instagram: "instagram", tiktok: "tiktok" };
+
+const SOCIAL_NAMES: Record<string, string> = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
+
+/** "tiktok" -> "TikTok"; unknown networks are capitalised. */
+export function socialName(key: string): string {
+  return SOCIAL_NAMES[key] ?? key[0].toUpperCase() + key.slice(1);
+}
 
 export type IconName = keyof typeof PATHS;
 

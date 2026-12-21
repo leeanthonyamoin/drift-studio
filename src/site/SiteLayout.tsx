@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet } from "react-router";
 import { startWidget } from "../widget/boot";
 import { Icon } from "./Icon";
 import { PAGE, PAGES } from "./pages";
+import { SiteFooter } from "./SiteFooter";
 
 /** Open the chat widget with a question already sent. */
 export function ask(text: string): void {
@@ -81,7 +82,7 @@ export function SiteLayout() {
 
       <Outlet />
 
-      <footer className="foot">Demo assistant for Drift Studio. Pages are view only. Nothing here is a real booking.</footer>
+      <SiteFooter />
     </>
   );
 }

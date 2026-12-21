@@ -1,6 +1,6 @@
 import { publicApi } from "../api";
 import { useLoad } from "../lib/useLoad";
-import { Icon, Pending } from "./Icon";
+import { Icon, Pending, socialName } from "./Icon";
 import { LoadError, PageHead } from "./SiteLayout";
 
 export function ContactPage() {
@@ -68,7 +68,7 @@ export function ContactPage() {
                   <div className="actions-row">
                     {Object.entries(data.social).map(([name, url]) => (
                       <a key={name} className="btn ghost" href={url} target="_blank" rel="noopener">
-                        {name[0].toUpperCase() + name.slice(1)} <Icon name="external" size={16} />
+                        {socialName(name)} <Icon name="external" size={16} />
                       </a>
                     ))}
                   </div>

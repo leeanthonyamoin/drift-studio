@@ -17,6 +17,9 @@ export const PAGES: PageLink[] = [
   { key: "faqs", title: "FAQs", description: "Answers the assistant can give.", href: "/faqs", icon: "help", editHref: "/owner/faqs" },
 ];
 
+/** The two big buttons on the home page. Contact and FAQs stay in the top bar and the footer. */
+export const HOME_PAGES = PAGES.filter((p) => p.key === "classes" || p.key === "rental");
+
 export const PAGE = Object.fromEntries(PAGES.map((p) => [p.key, p])) as Record<string, PageLink>;
 
 /** People-free photos from the owner's studio gallery, shown on the rental page, largest first. */

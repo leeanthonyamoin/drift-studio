@@ -844,6 +844,8 @@ export interface components {
             name: string;
             /** Tagline */
             tagline: string | null;
+            /** Offerings */
+            offerings: string[];
             /** Announcements */
             announcements: components["schemas"]["PublicAnnouncement"][];
         };
