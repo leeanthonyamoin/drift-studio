@@ -48,15 +48,15 @@ class SpaceOption(BaseModel):
     name: str
 
 
-class ScheduleOut(BaseModel):
+class BookingScheduleOut(BaseModel):
     bookings: list[BookingOut]
     spaces: list[SpaceOption]
 
 
-@router.get("", response_model=ScheduleOut)
-def schedule(db: Session = Depends(get_db)) -> ScheduleOut:
+@router.get("", response_model=BookingScheduleOut)
+def schedule(db: Session = Depends(get_db)) -> BookingScheduleOut:
     """The next 60 days of bookings, and the Spaces a booking can be for."""
-    return ScheduleOut(
+    return BookingScheduleOut(
         bookings=[BookingOut.model_validate(b) for b in bookings.schedule(db, studio_now().date())],
         spaces=[SpaceOption(id=s.id, name=s.name) for s in studio.spaces(db)],
     )

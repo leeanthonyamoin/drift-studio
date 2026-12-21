@@ -12,7 +12,7 @@ from app.api.deps import get_db, studio_now
 router = APIRouter(prefix="/public", tags=["public"])
 
 
-class AnnouncementOut(BaseModel):
+class PublicAnnouncement(BaseModel):
     id: int
     message: str
     starts_on: date
@@ -22,7 +22,7 @@ class AnnouncementOut(BaseModel):
 class HomeOut(BaseModel):
     name: str
     tagline: str | None
-    announcements: list[AnnouncementOut]
+    announcements: list[PublicAnnouncement]
 
 
 class ScheduleClass(BaseModel):
@@ -52,7 +52,7 @@ class ScheduleWeek(BaseModel):
     count: int
 
 
-class ScheduleOut(BaseModel):
+class ClassScheduleOut(BaseModel):
     weeks: list[ScheduleWeek]
     styles: list[str]
     coaches: list[str]
@@ -131,7 +131,7 @@ def home(db: Session = Depends(get_db)) -> dict:
     return public_views.home(db, studio_now().date())
 
 
-@router.get("/classes", response_model=ScheduleOut)
+@router.get("/classes", response_model=ClassScheduleOut)
 def classes(db: Session = Depends(get_db)) -> dict:
     return public_views.schedule(db, studio_now())
 
