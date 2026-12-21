@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{%- import "_icons.html" as ui -%}
+{% block title %}Classes · {% endblock %}
+{% block content %}
+{% include "_page_head.html" %}
+
+{% if not sched.count %}
+<div class="panel empty">
+  <p>No classes are on the schedule for the next two weeks.</p>
+  <button class="btn" type="button" data-ask="When is the next class at Drift Studio?">{{ ui.icon("chat", "icon", 16) }}Ask the assistant</button>
+</div>
+{% else %}
+<div class="agenda-controls">
+  <div class="weeks" role="tablist" aria-label="Pick a week">
+    {% for w in sched.weeks %}
+    <a class="week" href="#{{ w.id }}" role="tab" data-week="{{ w.id }}" aria-controls="{{ w.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}">
+      <strong>{{ w.name }}</strong><span>{{ w.range }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <label class="coach-pick">
+    <span>Coach</span>
+    <select id="f-coach">
+      <option value="">Anyone</option>
+      {% for c in sched.coaches %}<option value="{{ c | lower }}">{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+</div>
+
+<div class="chips" role="group" aria-label="Filter by style">
+  <button type="button" class="chip" data-style="" aria-pressed="true"><span>All styles</span></button>
+  {% for s in sched.styles %}<button type="button" class="chip" data-style="{{ s }}" aria-pressed="false"><span>{{ s }}</span></button>{% endfor %}
+</div>
+
+{% for w in sched.weeks %}
+<section class="agenda" id="{{ w.id }}" role="tabpanel" aria-label="{{ w.name }}, {{ w.range }}">
+  <h2 class="agenda-title">{{ w.name }} <span>{{ w.range }} · {{ w.count }} classes</span></h2>
+  {% for d in w.days %}
+  <div class="agenda-day{% if not d.classes %} is-rest{% endif %}" data-day="{{ d.id }}">
+    <div class="date-block{% if d.today %} is-today{% endif %}">
+      <span class="dow">{{ "Today" if d.today else d.date.strftime("%a") }}</span>
+      <span class="num">{{ d.date.day }}</span>
+      <span class="mon">{{ d.date.strftime("%b") }}</span>
+    </div>
+    <ol class="tickets" role="list">
+      {% for c in d.classes %}
+      <li class="ticket" data-style="{{ c.style }}" data-coaches="{{ c.coach_keys }}">
+        <time class="t-time">{{ c.time }}</time>
+        <div class="t-main">
+          <strong class="t-style">{{ c.style }}{% if c.level %} <span class="level">{{ c.level }}</span>{% endif %}</strong>
+          <span class="t-coach">with {{ c.coaches }}{% if c.piece %} · {{ c.piece }}{% endif %}</span>
+        </div>
+        <span class="t-price">{{ c.price or "Price TBA" }}</span>
+        {% if c.register_url %}
+        <a class="t-go" href="{{ c.register_url }}" target="_blank" rel="noopener" aria-label="Register for {{ c.style }} at {{ c.time }}">{{ ui.icon("arrow", "icon", 20) }}</a>
+        {% else %}
+        <button class="t-go" type="button" data-ask="{{ c.ask }}" aria-label="Ask about {{ c.style }} at {{ c.time }}" title="Ask about this class">{{ ui.icon("chat", "icon", 20) }}</button>
+        {% endif %}
+      </li>
+      {% endfor %}
+      <li class="rest">No classes</li>
+    </ol>
+  </div>
+  {% endfor %}
+  <p class="week-empty" hidden></p>
+</section>
+{% endfor %}
+<p class="fine">Open slots aren't listed. Tap {{ ui.icon("chat", "icon", 14) }} on a class to ask the assistant.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Progressive enhancement: without JS both weeks are listed, unfiltered.
+  (() => {
+    const weeks = [...document.querySelectorAll(".week")];
+    if (!weeks.length) return;
+    const panels = [...document.querySelectorAll(".agenda")];
+    const chips = [...document.querySelectorAll(".chip")];
+    const coach = document.getElementById("f-coach");
+    let style = "";
+    document.body.classList.add("js-agenda");
+
+    function showWeek(id) {
+      for (const w of weeks) w.setAttribute("aria-selected", String(w.dataset.week === id));
+      for (const p of panels) p.hidden = p.id !== id;
+    }
+    // Only matching classes stay; with a filter on, days without one are hidden (see .is-filtered).
+    function filter() {
+      const on = Boolean(style || coach.value);
+      document.body.classList.toggle("is-filtered", on);
+      const counts = {};
+      for (const p of panels) {
+        counts[p.id] = 0;
+        for (const day of p.querySelectorAll(".agenda-day")) {
+          let shown = 0;
+          for (const t of day.querySelectorAll(".ticket")) {
+            const ok = (!style || t.dataset.style === style) &&
+                       (!coach.value || t.dataset.coaches.split("|").includes(coach.value));
+            t.hidden = !ok;
+            if (ok) shown++;
+          }
+          day.classList.toggle("is-rest", shown === 0);
+          counts[p.id] += shown;
+        }
+      }
+      // A week with nothing left gets one line pointing to the other week, instead of an empty box.
+      for (const p of panels) {
+        const note = p.querySelector(".week-empty");
+        const other = panels.find((o) => o !== p && counts[o.id] > 0);
+        note.hidden = !on || counts[p.id] > 0;
+        note.replaceChildren(
+          other ? "None this week. " : "Nothing matches these filters in the next two weeks.",
+        );
+        if (other && !note.hidden) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn ghost small";
+          b.textContent = `See ${counts[other.id]} in ${weeks.find((w) => w.dataset.week === other.id).querySelector("strong").textContent.toLowerCase()}`;
+          b.addEventListener("click", () => showWeek(other.id));
+          note.append(b);
+        }
+      }
+    }
+    for (const w of weeks) w.addEventListener("click", (e) => { e.preventDefault(); showWeek(w.dataset.week); });
+    for (const c of chips) c.addEventListener("click", () => {
+      style = c.dataset.style;
+      for (const o of chips) o.setAttribute("aria-pressed", String(o === c));
+      filter();
+    });
+    coach.addEventListener("change", filter);
+    showWeek(weeks[0].dataset.week);
+  })();
+</script>
+{% endblock %}

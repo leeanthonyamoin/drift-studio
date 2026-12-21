@@ -10,6 +10,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.manage import bookings
 from app.models import Lead, Space, StudioFact
 
 HANDOFF_REASONS = ("payment", "complaint", "refund", "special_request", "event", "short_notice", "unclear")
@@ -163,6 +164,10 @@ def save_rental_inquiry(db: Session, conversation_id: str | None, now: datetime,
             f"{space.name} is listed for {'up to' if space.capacity_is_max else 'about'} {space.capacity_pax} pax; "
             f"{pax} were requested."
         )
+    if space:
+        end = starts_at + timedelta(hours=hours)
+        if end.date() == starts_at.date() and bookings.overlapping(db, space.id, wanted_date, starts_at.time(), end.time()):
+            warnings.append(f"{space.name} is already booked for part of that time; staff will suggest another time.")
     if space and space.venue.min_booking_hours and hours < space.venue.min_booking_hours:
         warnings.append(f"The minimum booking at {space.venue.name} is {space.venue.min_booking_hours} hours.")
 

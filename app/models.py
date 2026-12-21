@@ -214,6 +214,40 @@ class Lead(Base):
     pax: Mapped[int | None] = mapped_column(Integer)
     purpose: Mapped[str | None] = mapped_column(String(200))
     space_id: Mapped[str | None] = mapped_column(String(50))
-    status: Mapped[str] = mapped_column(String(20), default="new")  # new | contacted | closed
+    status: Mapped[str] = mapped_column(String(20), default="new")  # new | contacted | booked | closed
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     conversation: Mapped[Conversation | None] = relationship(back_populates="leads")
+
+
+# --- Owner-managed: bookings and announcements ------------------------------
+
+
+class Booking(Base):
+    """A confirmed Rental of one Space for a time range on one day (studio-local).
+
+    space_id is a plain reference, not a foreign key, so re-seeding Spaces with
+    `scripts.seed --force` never fails or deletes bookings.
+    """
+
+    __tablename__ = "bookings"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    space_id: Mapped[str] = mapped_column(String(50), index=True)
+    booking_date: Mapped[date] = mapped_column(Date, index=True)
+    start_time: Mapped[str] = mapped_column(String(5))  # HH:MM
+    end_time: Mapped[str] = mapped_column(String(5))  # HH:MM, after start_time
+    booked_for: Mapped[str] = mapped_column(String(150))
+    purpose: Mapped[str | None] = mapped_column(String(200))
+    note: Mapped[str | None] = mapped_column(Text)
+    lead_id: Mapped[int | None] = mapped_column(Integer)  # the Rental Inquiry it came from, if any
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class Announcement(Base):
+    """A short notice from the owner, shown on the home page and given to the assistant while active."""
+
+    __tablename__ = "announcements"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    message: Mapped[str] = mapped_column(String(500))
+    starts_on: Mapped[date] = mapped_column(Date)
+    ends_on: Mapped[date | None] = mapped_column(Date)  # inclusive; None = until removed
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

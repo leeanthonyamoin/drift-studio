@@ -1,0 +1,30 @@
+{#- Outline icons, 24px grid. Width/height set on the tag so they stay small even if the CSS fails to load. -#}
+{%- macro icon(name, cls="icon", size=22) -%}
+<svg class="{{ cls }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == "calendar" -%}<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+{%- elif name == "store" -%}<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>
+{%- elif name == "pin" -%}<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>
+{%- elif name == "help" -%}<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>
+{%- elif name == "lock" -%}<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+{%- elif name == "bell" -%}<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+{%- elif name == "arrow" -%}<path d="M5 12h14M13 6l6 6-6 6"/>
+{%- elif name == "pencil" -%}<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>
+{%- elif name == "chevron" -%}<path d="m6 9 6 6 6-6"/>
+{%- elif name == "chat" -%}<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+{%- elif name == "phone" -%}<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>
+{%- elif name == "mail" -%}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+{%- elif name == "check" -%}<path d="m5 12 5 5 9-10"/>
+{%- elif name == "external" -%}<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+{%- endif -%}
+</svg>
+{%- endmacro -%}
+
+{#- Unverified Facts: named, never guessed. -#}
+{%- macro pending(items) -%}
+{%- if items -%}
+<div class="pending">
+  <span class="pending-tag">Not confirmed yet</span>
+  <span>{{ items | join(", ") }}. The assistant hands these questions to the studio.</span>
+</div>
+{%- endif -%}
+{%- endmacro -%}

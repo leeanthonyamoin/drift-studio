@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     sync_enabled: bool = False
     sync_interval_hours: float = 6
 
+    # Other websites allowed to embed the chat widget (comma-separated origins,
+    # e.g. "https://driftstudio.example,https://www.driftstudio.example"). Empty = this site only.
+    widget_allowed_origins: str = ""
+
     rate_limit_per_minute: int = 8
     rate_limit_per_day: int = 150
     max_turns_per_conversation: int = 30
@@ -38,6 +42,10 @@ class Settings(BaseSettings):
     ip_hash_salt: str = "change-me"
 
     timezone: str = "Asia/Manila"
+
+    @property
+    def widget_origins(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.widget_allowed_origins.split(",") if o.strip()]
 
     @property
     def tz(self) -> ZoneInfo:

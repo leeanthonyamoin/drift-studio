@@ -114,6 +114,8 @@ def seed(db: Session, data: dict[str, Any]) -> dict[str, int]:
         add_policy("rescheduling", line, i)
     for i, line in enumerate(rp.get("studio_use", [])):
         add_policy("studio_use", line, i)
+    for i, line in enumerate(rp.get("inclusions", [])):
+        add_policy("inclusions", line, i)
     for topic in ("payment_methods", "security_deposit", "cleaning_fee"):
         db.add(StudioFact(key=f"rental.{topic}", value=_known_or_none(rp.get(topic)), verified=is_known(rp.get(topic))))
         facts += 1

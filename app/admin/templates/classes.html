@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<h1>Update class details</h1>
+<p class="muted">The schedule the assistant quotes. Two coaches teaching together: write <code>NIKKO x SOLEIL</code>. Put the level in the style, e.g. <code>HIP HOP (BEGINNER)</code>.</p>
+
+{% set c = editing %}
+<div class="card pad">
+  <h2 style="margin-top:0">{{ "Edit class" if c else "Add a class" }}</h2>
+  <form method="post" action="/admin/classes{% if c %}/{{ c.id }}{% endif %}">
+    <div class="grid">
+      <div><label for="coaches">Coach(es)</label><input id="coaches" name="coaches" required value="{{ c.coach_raw if c else '' }}"></div>
+      <div><label for="style">Style and level</label><input id="style" name="style" required value="{{ c.style if c else '' }}"></div>
+      <div><label for="piece">Piece / song (optional)</label><input id="piece" name="piece" value="{{ (c.piece or '') if c else '' }}"></div>
+      <div><label for="class_date">Date</label><input id="class_date" name="class_date" type="date" required value="{{ c.starts_at.date().isoformat() if c else '' }}"></div>
+      <div><label for="start_time">Start time</label><input id="start_time" name="start_time" type="time" required value="{{ c.starts_at.strftime('%H:%M') if c else '' }}"></div>
+      <div><label for="price_php">Price (₱)</label><input id="price_php" name="price_php" inputmode="decimal" required value="{{ ('%g' % c.price_php) if c and c.price_php else '' }}"></div>
+    </div>
+    <div class="actions">
+      <button class="primary">{{ "Save class" if c else "Add class" }}</button>
+      {% if c %}<a href="/admin/classes"><button type="button">Cancel</button></a>{% endif %}
+    </div>
+  </form>
+</div>
+
+<h2>Upcoming classes ({{ rows|length }})</h2>
+<div class="card">
+<table>
+  <tr><th>When</th><th>Style</th><th>Coach</th><th>Price</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.starts_at.strftime("%a, %b %d · %I:%M %p").replace(" 0", " ") }}</td>
+    <td>{{ r.style }}{% if r.piece %} <span class="muted">'{{ r.piece }}'</span>{% endif %}</td>
+    <td>{{ r.coach_raw }}</td>
+    <td>₱{{ "%g" % r.price_php if r.price_php else "—" }}</td>
+    <td style="white-space:nowrap">
+      <a href="/admin/classes?edit={{ r.id }}"><button type="button">Edit</button></a>
+      <form class="inline" method="post" action="/admin/classes/{{ r.id }}/delete" onsubmit="return confirm('Remove this class from the schedule?')"><button class="danger">Remove</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No upcoming classes. Add one above.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

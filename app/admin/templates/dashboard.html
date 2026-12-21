@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Leads{% endblock %}
 {% block content %}
-<p class="note">Leads saved by the assistant. Delete personal data when you no longer need it.</p>
+<h1>Leads &amp; chat history</h1>
+<p class="note">Handoffs and rental requests the assistant saved, with full chat transcripts. Delete personal data when you no longer need it. Rental requests can be booked from <a href="/admin/bookings">Bookings</a>.</p>
 
 <h2>Leads ({{ leads|length }})</h2>
 <div class="card">

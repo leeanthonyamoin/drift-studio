@@ -42,6 +42,14 @@ _Avoid_: Booking, reservation (for anything the assistant does)
 Any use of a Space other than a rehearsal or shoot, such as a party or performance. Drift Studio rented for events, but they always go to staff.
 _Avoid_: Party, function
 
+**Booking**:
+A confirmed Rental of one Space for a time range on one day, entered by the owner or made from a Rental Inquiry. The assistant may say a time is booked, never by whom, and never that a time is free.
+_Avoid_: Reservation, slot
+
+**Announcement**:
+A short owner notice with a date range (holiday hours, a new workshop), shown on the home page and given to the assistant while active.
+_Avoid_: Banner, news
+
 ## Assistant
 
 **Fact**:

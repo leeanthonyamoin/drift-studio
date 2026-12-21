@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Data health{% endblock %}
 {% block content %}
-<p class="note">The assistant never states anything listed under "Missing facts". Filling these in (in <code>data/studio.json</code>, then re-seeding) lets it answer instead of handing off.</p>
+<p class="note">The assistant never states anything listed under "Missing facts". Fill them in on <a href="/admin/studio">Studio</a> and <a href="/admin/faqs">FAQs</a> so it can answer instead of handing off.</p>
 
 <h2>Class sync</h2>
 <form method="post" action="/admin/sync"><button>Sync classes now</button></form>

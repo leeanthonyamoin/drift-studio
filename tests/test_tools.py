@@ -26,6 +26,8 @@ READ_ONLY_CALLS = [
     ("get_rental_info", {}),
     ("get_rental_policies", {}),
     ("get_faq", {"query": "parking refund payment dress beginners food"}),
+    ("get_booked_times", {"date": "2026-12-26"}),
+    ("get_announcements", {}),
 ]
 
 

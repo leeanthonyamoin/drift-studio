@@ -5,13 +5,14 @@ Tool order is fixed so the request prefix stays byte-identical (prompt caching).
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Callable
 
 from sqlalchemy.orm import Session
 
 from app.assistant import handoff
 from app.facts import queries
+from app.manage import announcements, bookings
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -147,6 +148,27 @@ TOOLS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "get_booked_times",
+        "description": (
+            "Get the times a Space is already booked on one date. Use before saving a rental inquiry or when a "
+            "visitor asks if a time is open. A time NOT listed is not confirmed free: only staff can confirm."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "date": {"type": "string", "description": "YYYY-MM-DD, studio local date"},
+                "space_id": {"type": "string", "description": "Optional, from get_rental_info"},
+            },
+            "required": ["date"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "get_announcements",
+        "description": "Get the studio's current notices (holiday hours, schedule changes, new workshops).",
+        "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 TOOL_NAMES = {t["name"] for t in TOOLS}
@@ -181,6 +203,25 @@ def _handlers() -> dict[str, Callable[[ToolContext, dict[str, Any]], dict[str, A
         "get_faq": lambda c, a: queries.get_faq(c.db, a.get("query", "")),
         "save_rental_inquiry": lambda c, a: handoff.save_rental_inquiry(c.db, c.conversation_id, c.now, a),
         "handoff_to_staff": lambda c, a: handoff.handoff_to_staff(c.db, c.conversation_id, a),
+        "get_booked_times": _booked_times,
+        "get_announcements": lambda c, a: {
+            "announcements": [
+                {"message": n.message, "until": n.ends_on.isoformat() if n.ends_on else None}
+                for n in announcements.active(c.db, c.now.date())
+            ]
+        },
+    }
+
+
+def _booked_times(ctx: "ToolContext", args: dict[str, Any]) -> dict[str, Any]:
+    try:
+        on = date.fromisoformat(str(args.get("date", "")))
+    except ValueError:
+        return {"error": "date must be YYYY-MM-DD"}
+    return {
+        "date": on.isoformat(),
+        "booked": bookings.booked_times(ctx.db, on, args.get("space_id") or None),
+        "note": "Only booked times are listed. Never say a time is free or available; staff confirm availability.",
     }
 
 

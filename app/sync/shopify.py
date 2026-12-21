@@ -98,7 +98,8 @@ def apply_products(db: Session, products: list[dict[str, Any]], base_url: str) -
                 run.unparsed += 1
 
     for vid, row in existing.items():
-        if vid not in seen and row.removed_at is None:
+        # Negative ids are classes the owner added (app/manage/classes.py); a catalog never removes them.
+        if vid > 0 and vid not in seen and row.removed_at is None:
             row.removed_at = now
 
     run.ok = True

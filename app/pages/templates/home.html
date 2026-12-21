@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{%- import "_icons.html" as ui -%}
+{% block body_class %}is-home{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <img class="hero-photo" src="/static/photos/studio-bright-1600.jpg"
+       srcset="/static/photos/studio-bright-900.jpg 900w, /static/photos/studio-bright-1600.jpg 1600w"
+       sizes="100vw" width="1600" height="1200" alt="" fetchpriority="high">
+  <div class="hero-inner">
+    <h1 id="hero-title" class="hero-logo">
+      <img src="/static/brand/drift-wordmark-light.png" alt="Drift Studio" width="960" height="299">
+    </h1>
+    {% if tagline %}<p class="tagline">{{ tagline }}</p>{% endif %}
+  </div>
+</section>
+
+<div class="home-body">
+  <ul class="tiles" role="list">
+    {% for p in pages %}
+    <li>
+      <a class="tile" href="{{ p.href }}">
+        <span class="tile-icon">{{ ui.icon(p.icon, "icon", 24) }}</span>
+        <span class="tile-text"><strong>{{ p.title }}</strong><span>{{ p.description }}</span></span>
+        {{ ui.icon("arrow", "icon tile-go", 20) }}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if announcements %}
+  <div class="notices" role="status">
+    {% for a in announcements %}
+    <p class="notice">{{ ui.icon("bell", "icon", 18) }}<span><strong>Notice</strong> {{ a.message }}</span></p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

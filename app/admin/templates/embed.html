@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Embed code{% endblock %}
+{% block content %}
+<h1>Widget embed code</h1>
+<p class="muted">Paste this just before <code>&lt;/body&gt;</code> on any page to show the Drift Studio chat bubble in the bottom-right corner.</p>
+<div class="card pad">
+  <pre id="snippet">{{ snippet }}</pre>
+  <div class="actions"><button class="primary" type="button" id="copy">Copy code</button><span id="copied" class="muted" hidden>Copied.</span></div>
+</div>
+
+<h2>Sites allowed to use it</h2>
+<div class="card pad">
+  {% if allowed %}
+  <ul>{% for o in allowed %}<li><code>{{ o }}</code></li>{% endfor %}</ul>
+  {% else %}
+  <p class="muted" style="margin:0">Only this site for now. To embed it elsewhere, list the other site's address in <code>WIDGET_ALLOWED_ORIGINS</code> in <code>.env</code> (for example <code>https://driftstudio.example</code>) and restart the app.</p>
+  {% endif %}
+</div>
+<script>
+  document.getElementById("copy").addEventListener("click", async () => {
+    await navigator.clipboard.writeText(document.getElementById("snippet").textContent);
+    document.getElementById("copied").hidden = false;
+  });
+</script>
+{% endblock %}

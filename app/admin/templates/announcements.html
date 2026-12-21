@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<h1>Announcements</h1>
+<p class="muted">Short notices such as holiday hours or a new workshop. While active, they show on the home page and the assistant mentions them when they're relevant.</p>
+
+<div class="card pad">
+  <h2 style="margin-top:0">Add an announcement</h2>
+  <form method="post" action="/admin/announcements">
+    <div style="margin-bottom:12px"><label for="message">Message</label><textarea id="message" name="message" maxlength="500" required placeholder="No classes on Jan 1. Happy new year!"></textarea></div>
+    <div class="grid">
+      <div><label for="starts_on">Show from</label><input id="starts_on" name="starts_on" type="date" required value="{{ today.isoformat() }}"></div>
+      <div><label for="ends_on">Until (optional)</label><input id="ends_on" name="ends_on" type="date"></div>
+    </div>
+    <div class="actions"><button class="primary">Add announcement</button></div>
+  </form>
+</div>
+
+<h2>All announcements ({{ rows|length }})</h2>
+<div class="card">
+<table>
+  <tr><th>Message</th><th>From</th><th>Until</th><th>Status</th><th></th></tr>
+  {% for a in rows %}
+  <tr>
+    <td>{{ a.message }}</td>
+    <td>{{ a.starts_on }}</td>
+    <td>{{ a.ends_on or "until removed" }}</td>
+    <td>{% if a.id in active_ids %}<span class="pill on">showing</span>{% elif a.starts_on > today %}<span class="pill">scheduled</span>{% else %}<span class="pill">ended</span>{% endif %}</td>
+    <td><form class="inline" method="post" action="/admin/announcements/{{ a.id }}/delete" onsubmit="return confirm('Remove this announcement?')"><button class="danger">Remove</button></form></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No announcements.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

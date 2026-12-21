@@ -97,7 +97,8 @@ def search_classes(
         end = start + timedelta(days=MAX_CLASS_RANGE_DAYS)
 
     sync = last_successful_sync(db)
-    if sync is None:
+    has_any = db.scalars(select(StudioClass.id).where(StudioClass.parse_ok.is_(True)).limit(1)).first() is not None
+    if sync is None and not has_any:
         return {"classes": [], "unknown": ["class_schedule"], "note": "The class schedule has not been loaded yet."}
 
     lower = max(datetime.combine(start, datetime.min.time()), now)
@@ -119,7 +120,7 @@ def search_classes(
     prices = [r.price_php for r in rows if r.price_php is not None]
     result: dict[str, Any] = {
         "range": {"from": start.isoformat(), "to": end.isoformat()},
-        "as_of": sync.finished_at.isoformat(timespec="minutes") + "Z" if sync.finished_at else None,
+        "as_of": sync.finished_at.isoformat(timespec="minutes") + "Z" if sync and sync.finished_at else None,
         "count": len(rows),
         "classes": [_fmt_class(r) for r in rows[:MAX_CLASSES_RETURNED]],
         "truncated": len(rows) > MAX_CLASSES_RETURNED,
@@ -137,7 +138,7 @@ def search_classes(
     if page and page.verified:
         result["schedule_page_url"] = page.value
     # Only a live store sync can go stale; a local catalog file is as fresh as its last load.
-    if get_settings().shopify_store_url and sync.finished_at and utcnow() - sync.finished_at > STALE_SYNC_AFTER:
+    if get_settings().shopify_store_url and sync and sync.finished_at and utcnow() - sync.finished_at > STALE_SYNC_AFTER:
         result["warning"] = "Schedule data is more than a day old; tell the visitor to double-check the Classes page."
     return result
 
@@ -250,7 +251,7 @@ def estimate_rental_cost(db: Session, space_id: str, hours: float) -> dict[str, 
     }
 
 
-POLICY_TOPICS = ("permitted_use", "events", "short_notice", "payment", "cancellation", "rescheduling", "studio_use", "revocation")
+POLICY_TOPICS = ("permitted_use", "events", "short_notice", "payment", "cancellation", "rescheduling", "studio_use", "inclusions", "revocation")
 
 
 def get_rental_policies(db: Session, topic: str | None = None) -> dict[str, Any]:

@@ -32,6 +32,8 @@ READ_ONLY_CALLS = [("get_studio_info", {"topic": t}) for t in queries.STUDIO_TOP
     ("get_rental_info", {}),
     ("get_rental_policies", {}),
     ("get_faq", {"query": "open offer book rent parking refund payment dress beginners food"}),
+    ("get_booked_times", {"date": "2026-12-26"}),
+    ("get_announcements", {}),
 ]
 
 
@@ -64,7 +66,7 @@ def test_prompt_and_handoff_never_say_closed_or_demo():
 
 def test_drift_unknowns_hand_off(drift_db):
     out = json.loads(call(drift_db, "get_studio_info", {"topic": "location"})[0])
-    assert out["facts"]["address"].startswith("Blk 7 Lot 12 Manila East Homes")
+    assert out["facts"]["address"].startswith("Brgy. 3 Manila East, Compound Don Hilario Cruz Ave")
     assert "parking" in out["unknown"]
 
 
@@ -88,9 +90,18 @@ def test_drift_catalog_loads_without_register_links(drift_db):
     assert first.product_url == ""
 
 
-def test_drift_rental_rate_is_unknown_not_guessed(drift_db):
+def test_drift_rental_rates_come_from_the_rates_sheet(drift_db):
     venue = json.loads(call(drift_db, "get_rental_info", {})[0])["venues"][0]
-    assert venue["spaces"][0]["size_sqm"] == 120
-    assert {"Dance Hall rate_php_per_hour", "Dance Hall capacity_pax"} <= set(venue["unknown"])
+    rates = {sp["label"]: sp["rate_php_per_hour"] for sp in venue["spaces"]}
+    assert rates == {"Rehearsals": 649, "Workshops": 999, "Photo and video shoots": 1299, "Dance events": 1499}
+    assert all(sp["size_sqm"] == 120 and sp["capacity_pax"] == 30 and sp["capacity_is"] == "maximum" for sp in venue["spaces"])
     out = json.loads(call(drift_db, "estimate_rental_cost", {"space_id": "dance-hall", "hours": 2})[0])
-    assert out["unknown"] == ["rate"]
+    assert out["estimated_total_php"] == 1298
+
+
+def test_drift_inclusions_and_overage_are_known(drift_db):
+    pol = json.loads(call(drift_db, "get_rental_policies", {})[0])["policies"]
+    assert any("4 ft x 8 ft" in line for line in pol["inclusions"])
+    assert any("JBL PartyBox 320" in line for line in pol["inclusions"])
+    assert any("PHP 25 per extra person per hour" in line for line in pol["studio_use"])
+    assert "quoted on inquiry" in pol["events"][0]

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{%- import "_icons.html" as ui -%}
+{% block title %}Studio rental · {% endblock %}
+{% block content %}
+{% include "_page_head.html" %}
+
+{% if data.gallery %}
+<section class="gallery" aria-label="Studio photos">
+  {% for ph in data.gallery %}
+  <figure class="{{ 'is-lead' if loop.first }}{{ ' is-tall' if ph.height > ph.width }}">
+    <img src="/static/photos/gallery/{{ ph.file }}" width="{{ ph.width }}" height="{{ ph.height }}" alt="{{ ph.alt }}"{% if not loop.first %} loading="lazy"{% endif %}>
+    <figcaption>{{ ph.caption }}</figcaption>
+  </figure>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% for v in data.venues %}
+<div class="rent-grid">
+  {% for room in v.rooms %}
+  <section class="panel rates">
+    <h2>{{ room.name }} rates</h2>
+    <ul class="rate-list" role="list">
+      {% for r in room.rates %}
+      <li>
+        <span class="rate-use">{{ r.use }}</span>
+        {% if r.rate %}<span class="rate-amt">₱{{ "{:,}".format(r.rate) }}<small>per hour</small></span>
+        {% else %}<span class="rate-amt is-tbc">Not confirmed yet</span>{% endif %}
+      </li>
+      {% endfor %}
+      {% for e in data.events if "quoted on inquiry" in e %}
+      <li><span class="rate-use">Social events</span><span class="rate-amt is-tbc">Ask for a quote</span></li>
+      {% endfor %}
+    </ul>
+    <dl class="facts">
+      <div><dt>Size</dt><dd>{{ "%d sqm" % room.size_sqm if room.size_sqm else "Not confirmed yet" }}</dd></div>
+      <div><dt>Capacity</dt><dd>{% if room.capacity_pax %}{{ "Up to" if room.capacity_is == "maximum" else "About" }} {{ room.capacity_pax }} people{% else %}Not confirmed yet{% endif %}</dd></div>
+      <div><dt>Rental hours</dt><dd>{{ v.hours_text or "Not confirmed yet" }}</dd></div>
+      {% if v.minimum_booking_hours %}<div><dt>Minimum booking</dt><dd>{{ v.minimum_booking_hours | round(1) | string | replace(".0", "") }} hours</dd></div>{% endif %}
+      {% if v.minimum_notice_hours %}<div><dt>Book ahead</dt><dd>At least {{ v.minimum_notice_hours | round(1) | string | replace(".0", "") }} hours</dd></div>{% endif %}
+    </dl>
+    <div class="actions-row">
+      {% if v.booking_url %}<a class="btn" href="{{ v.booking_url }}" target="_blank" rel="noopener">Booking page {{ ui.icon("external", "icon", 16) }}</a>{% endif %}
+      <button class="btn{{ ' ghost' if v.booking_url }}" type="button" data-ask="I'd like to rent the {{ room.name }}. What do I need to know?">{{ ui.icon("chat", "icon", 16) }}Ask about renting</button>
+    </div>
+  </section>
+  {% endfor %}
+
+  {% if data.inclusions %}
+  <section class="panel">
+    <h2>What's included</h2>
+    <ul class="checks" role="list">
+      {% for i in data.inclusions %}<li>{{ ui.icon("check", "icon", 18) }}{{ i }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{{ ui.pending(v.unknown) }}
+{% endfor %}
+
+<section class="panel">
+  <h2>Rental rules</h2>
+  {% if data.policies or data.events %}
+  <div class="rules">
+    {% if data.events %}
+    <div><h3>Events</h3><ul>{% for i in data.events %}<li>{{ i }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    {% for topic, items in data.policies %}
+    <div>
+      <h3>{{ topic }}</h3>
+      <ul>{% for i in items %}<li>{{ i }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">The studio hasn't published its rental rules yet.</p>
+  {% endif %}
+  {{ ui.pending(data.policy_unknown) }}
+</section>
+{% endblock %}

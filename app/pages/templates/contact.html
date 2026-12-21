@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{%- import "_icons.html" as ui -%}
+{% block title %}Contact and location · {% endblock %}
+{% block content %}
+{% include "_page_head.html" %}
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Find us</h2>
+    {% if data.address %}
+    <p class="big">{{ data.address }}</p>
+    {% if data.floor %}<p class="muted">{{ data.floor }}</p>{% endif %}
+    {% else %}
+    <p class="muted">The address isn't confirmed yet.</p>
+    {% endif %}
+    {% if data.map_url %}
+    <div class="actions-row"><a class="btn" href="{{ data.map_url }}" target="_blank" rel="noopener">Open in Maps {{ ui.icon("external", "icon", 16) }}</a></div>
+    {% elif data.map_search %}
+    <p class="hint">{{ ui.icon("pin", "icon", 16) }}{{ data.map_search }}</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Get in touch</h2>
+    <ul class="contact-list" role="list">
+      {% if data.phone %}<li>{{ ui.icon("phone", "icon", 18) }}<a href="tel:{{ data.phone | replace(' ', '') }}">{{ data.phone }}</a></li>{% endif %}
+      {% if data.email %}<li>{{ ui.icon("mail", "icon", 18) }}<a href="mailto:{{ data.email }}">{{ data.email }}</a></li>{% endif %}
+      {% if data.website %}<li>{{ ui.icon("external", "icon", 18) }}<a href="{{ data.website }}" target="_blank" rel="noopener">{{ data.website | replace("https://", "") | trim("/") }}</a></li>{% endif %}
+    </ul>
+    {% if data.social %}
+    <h3>{{ data.handle or "Socials" }}</h3>
+    <div class="actions-row">
+      {% for name, url in data.social.items() %}
+      <a class="btn ghost" href="{{ url }}" target="_blank" rel="noopener">{{ name | capitalize }} {{ ui.icon("external", "icon", 16) }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{{ ui.pending(data.unknown) }}
+{% endblock %}
