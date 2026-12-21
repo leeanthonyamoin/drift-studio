@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Data health{% endblock %}
+{% block content %}
+<p class="note">The assistant never states anything listed under "Missing facts". Filling these in (in <code>data/studio.json</code>, then re-seeding) lets it answer instead of handing off.</p>
+
+<h2>Class sync</h2>
+<form method="post" action="/admin/sync"><button>Sync classes now</button></form>
+<div class="card" style="margin-top:10px">
+<table>
+  <tr><th>Started (UTC)</th><th>OK</th><th>Products</th><th>Variants</th><th>Parsed</th><th>Unparsed</th><th>Skipped</th><th>Error</th></tr>
+  {% for r in runs %}
+  <tr>
+    <td class="muted">{{ r.started_at.strftime("%Y-%m-%d %H:%M") }}</td>
+    <td>{{ "yes" if r.ok else "no" }}</td>
+    <td>{{ r.products }}</td><td>{{ r.variants }}</td><td>{{ r.parsed }}</td><td>{{ r.unparsed }}</td><td>{{ r.skipped }}</td>
+    <td class="muted">{{ r.error or "" }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">No sync has run yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>Missing facts ({{ gaps|length }})</h2>
+<div class="card">
+<table>
+  <tr><th>Where</th><th>What</th></tr>
+  {% for where, what in gaps %}<tr><td>{{ where }}</td><td>{{ what }}</td></tr>{% endfor %}
+</table>
+</div>
+
+<h2>Store items the parser couldn't read ({{ unparsed|length }})</h2>
+<p class="muted">Hidden from visitors. Consistent product titles like <code>STYLE | DEC 27 SUN (1:30PM)</code> would let these show.</p>
+<div class="card">
+<table>
+  <tr><th>Product</th><th>Variant title</th><th>Reason</th><th>Price</th></tr>
+  {% for c in unparsed %}
+  <tr><td>{{ c.coach_raw }}</td><td>{{ c.title_raw }}</td><td class="muted">{{ c.parse_error }}</td><td>{{ c.price_php }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,183 @@
+{
+  "_meta": {
+    "description": "MADE-UP test data: a fully filled-in, Drift-style sample studio so every tool path (two venues, several spaces, rental rules, a camp, FAQs) has something to exercise. None of it is real. Addresses, numbers and links are placeholders (example domains, 0900 numbers). The real Drift Studio facts are in data/studio.json.",
+    "collected_on": "2026-12-21",
+    "collected_by": "test fixture",
+    "conventions": {
+      "TODO_VERIFY": "Not confirmed. The bot must never state it; it hands off to staff.",
+      "unverified_value": "Objects shaped {\"value\": ..., \"verified\": false} must never reach the model."
+    },
+    "sources": ["https://drift.example/"]
+  },
+
+  "studio": {
+    "name": "Drift Studio (sample)",
+    "short_name": "Drift",
+    "description": "TODO_VERIFY",
+    "website": "https://drift.example",
+    "studio_hours": "TODO_VERIFY",
+    "source": "https://drift.example/pages/about"
+  },
+
+  "location": {
+    "address": "Unit 5, Sample Arcade, Example Road, Taytay, Rizal",
+    "map_url": "TODO_VERIFY",
+    "landmarks": "TODO_VERIFY",
+    "parking": "TODO_VERIFY",
+    "commute_directions": "TODO_VERIFY",
+    "source": "https://drift.example/pages/about"
+  },
+
+  "contact": {
+    "viber": {
+      "number": "0900 000 0101",
+      "use_for": [
+        "Event inquiries (events cannot be booked online)",
+        "Rental bookings with less than 8 hours' notice"
+      ],
+      "source": "https://drift.example/pages/rent"
+    },
+    "general_phone": "TODO_VERIFY",
+    "email": "TODO_VERIFY",
+    "contact_form_url": "https://drift.example/pages/contact",
+    "social": {
+      "instagram": "https://www.instagram.com/drift.example",
+      "tiktok": "https://www.tiktok.com/@drift.example"
+    }
+  },
+
+  "classes": {
+    "data_source": "catalog_file",
+    "schedule_page_url": "https://drift.example/pages/classes",
+    "how_to_book": "Pick a class on the Classes page and tap REGISTER.",
+    "how_to_book_source": "https://drift.example/pages/classes",
+    "payment_methods": "TODO_VERIFY",
+    "packages_or_memberships": "TODO_VERIFY",
+    "cancellation_policy": "TODO_VERIFY",
+    "late_policy": "TODO_VERIFY",
+    "age_requirements": "TODO_VERIFY",
+    "dress_code": "TODO_VERIFY",
+    "walk_ins": "TODO_VERIFY"
+  },
+
+  "venues": [
+    {
+      "id": "drift-main",
+      "name": "Drift Main Studio",
+      "address": "Unit 5, Sample Arcade, Example Road, Taytay, Rizal",
+      "hours": { "open": "08:00", "close": "23:00", "days": "every day" },
+      "minimum_booking_hours": 1.5,
+      "minimum_notice_hours": 8,
+      "booking_url": "https://drift.example/pages/main-rent",
+      "source": "https://drift.example/pages/rent",
+      "spaces": [
+        { "id": "hall-a", "name": "Hall A", "size_sqm": 120, "rate_php_per_hour": 1200, "approx_capacity_pax": 45 },
+        { "id": "hall-b", "name": "Hall B", "size_sqm": 60, "rate_php_per_hour": 700, "approx_capacity_pax": 20 },
+        { "id": "hall-c", "name": "Hall C", "size_sqm": 40, "rate_php_per_hour": 500, "approx_capacity_pax": 12 },
+        { "id": "the-stage", "name": "The Stage", "label": "Events Space", "size_sqm": 150, "rate_php_per_hour": 1600, "approx_capacity_pax": 55 }
+      ],
+      "inclusions": "TODO_VERIFY",
+      "sound_system": "TODO_VERIFY",
+      "mirrors": "TODO_VERIFY"
+    },
+    {
+      "id": "drift-annex",
+      "name": "Drift Annex",
+      "address": "TODO_VERIFY",
+      "hours": { "open": "09:00", "close": "22:00", "days": "every day" },
+      "minimum_booking_hours": 1.5,
+      "minimum_notice_hours": 8,
+      "booking_url": "https://drift.example/pages/annex-rent",
+      "source": "https://drift.example/pages/annex-rent",
+      "spaces": [
+        { "id": "annex-room", "name": "Annex Room", "size_sqm": "TODO_VERIFY", "rate_php_per_hour": 450, "max_capacity_pax": 18 }
+      ],
+      "inclusions": "TODO_VERIFY",
+      "sound_system": "TODO_VERIFY",
+      "mirrors": "TODO_VERIFY"
+    }
+  ],
+
+  "rental_policies": {
+    "applies_to": ["drift-main", "drift-annex"],
+    "source": "https://drift.example/pages/rent",
+    "permitted_online_uses": ["Dance rehearsal", "Photo shoot", "Video shoot"],
+    "events": "Not accepted through online booking. Event inquiries go to Viber 0900 000 0101.",
+    "short_notice": "Bookings need at least 8 hours' notice. Sooner than that goes through Viber 0900 000 0101.",
+    "payment": "Full payment is required to confirm a booking.",
+    "payment_methods": "TODO_VERIFY",
+    "cancellation": [
+      { "notice": "7+ days before", "result": "No charge" },
+      { "notice": "3–7 days before", "result": "50% of rental fee forfeited" },
+      { "notice": "Less than 3 days", "result": "100% of rental fee forfeited" }
+    ],
+    "rescheduling": [
+      "One reschedule allowed per booking",
+      "Request at least 72 hours before your session",
+      "Subject to availability"
+    ],
+    "studio_use": [
+      "Props and furniture need prior approval",
+      "Water only — no food or other drinks in the halls",
+      "No smoking on the premises"
+    ],
+    "revocation": "The studio may cancel a reservation if the intended use falls outside permitted purposes or breaks its rules.",
+    "security_deposit": "TODO_VERIFY",
+    "cleaning_fee": "TODO_VERIFY"
+  },
+
+  "camps": [
+    {
+      "id": "offbeat",
+      "name": "OFFBEAT",
+      "description": "A sample multi-week dance camp with a lineup of coaches across styles.",
+      "status": "ended",
+      "year": 2026,
+      "year_inferred": true,
+      "format": "Each camp class meets once a week on a fixed weekday for 6 sessions.",
+      "overall_start": "2026-09-07",
+      "overall_end": "2026-10-18",
+      "page_url": "https://drift.example/pages/camps",
+      "registration_steps": "TODO_VERIFY",
+      "full_fee": "TODO_VERIFY",
+      "installment_terms": "TODO_VERIFY",
+      "age_requirements": "TODO_VERIFY",
+      "next_camp": "TODO_VERIFY",
+      "source": "https://drift.example/pages/camps",
+      "sessions": [
+        { "title": "LOW TIDE", "coaches": ["Nikko", "Soleil"], "kind": "collab", "style": "Open Style", "level": "Intermediate–Advance", "weekday": "Friday", "start": "20:00", "end": "22:30", "first_date": "2026-09-11", "last_date": "2026-10-16", "listed_installment_php": { "value": 1990, "verified": false, "note": "Unclear if this is the full fee or one installment." } },
+        { "title": "GLOW UP", "coaches": ["Trish"], "style": "Jazz Funk", "weekday": "Saturday", "start": "15:30", "end": "18:00", "first_date": "2026-09-12", "last_date": "2026-10-17", "listed_installment_php": { "value": 1490, "verified": false } },
+        { "title": "DEEP HOUSE DIARIES", "coaches": ["Joaquin"], "style": "House", "level": "Advance", "weekday": "Wednesday", "start": "20:00", "end": "22:30", "first_date": "2026-09-09", "last_date": "2026-10-14", "listed_installment_php": { "value": 1690, "verified": false } },
+        { "title": "FIRST STEPS", "coaches": ["Kai"], "style": "Open Style", "level": "Beginner", "weekday": "Saturday", "start": "13:00", "end": "15:30", "first_date": "2026-09-12", "last_date": "2026-10-17", "listed_installment_php": { "value": 1490, "verified": false } },
+        { "title": "STAGE PRESENCE", "coaches": ["Renee"], "style": "Femme", "weekday": "Sunday", "start": "17:00", "end": "19:30", "first_date": "2026-09-13", "last_date": "2026-10-18", "listed_installment_php": "TODO_VERIFY" },
+        { "title": "IDOL MODE", "coaches": ["Bea"], "style": "KPop Dance Cover", "weekday": "Sunday", "start": "15:00", "end": "17:30", "first_date": "2026-09-13", "last_date": "2026-10-18", "listed_installment_php": { "value": 1690, "verified": false } }
+      ]
+    }
+  ],
+
+  "faqs": [
+    {
+      "id": "how-to-book-class",
+      "question": "How do I book a class?",
+      "answer": "Open the Classes page, pick a class, and tap REGISTER.",
+      "source": "https://drift.example/pages/classes"
+    },
+    {
+      "id": "how-to-rent",
+      "question": "How do I rent a studio?",
+      "answer": "Use the booking form on the Main Studio or Annex rental page. Full payment confirms the booking. Events and bookings with less than 8 hours' notice go through Viber 0900 000 0101.",
+      "source": "https://drift.example/pages/rent"
+    },
+    {
+      "id": "food-drinks",
+      "question": "Can we bring food or drinks into the studio?",
+      "answer": "Water only — no food or other drinks in the halls.",
+      "source": "https://drift.example/pages/rent"
+    },
+    { "id": "parking", "question": "Is there parking?", "answer": "TODO_VERIFY" },
+    { "id": "dress-code", "question": "What should I wear to class?", "answer": "TODO_VERIFY" },
+    { "id": "first-timers", "question": "Are classes OK for beginners?", "answer": "TODO_VERIFY" },
+    { "id": "refunds-classes", "question": "Can I get a refund for a class?", "answer": "TODO_VERIFY", "handoff": "refund" },
+    { "id": "payment-methods", "question": "What payment methods do you accept?", "answer": "TODO_VERIFY" }
+  ]
+}

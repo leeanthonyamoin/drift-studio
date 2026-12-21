@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Conversation{% endblock %}
+{% block content %}
+<h2>Conversation <span class="muted">{{ conv.id }}</span></h2>
+<p class="muted">Channel {{ conv.channel }} · started {{ conv.started_at.strftime("%Y-%m-%d %H:%M") }} UTC · {{ conv.turn_count }} turns</p>
+<div class="card">
+<table>
+  <tr><th>Who</th><th>Message</th></tr>
+  {% for e in entries %}
+  <tr>
+    <td class="muted">{{ e.role }}{% if e.kind != "text" %} · {{ e.kind }}{% endif %}</td>
+    <td>{% if e.role == "tool" or e.role == "system" %}<pre class="muted">{{ e.text }}</pre>{% else %}<pre>{{ e.text }}</pre>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<form method="post" action="/admin/conversations/{{ conv.id }}/delete" onsubmit="return confirm('Delete this conversation and its leads?')" style="margin-top:16px">
+  <button class="danger">Delete conversation</button>
+</form>
+{% endblock %}

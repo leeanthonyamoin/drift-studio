@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Drift Studio assistant: dance classes, workshops, Zumba and studio rental in Taytay, Rizal.">
+  <title>Drift Studio Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/static/brand/drift-mark.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app">
+    <div class="banner" role="note">
+      Demo assistant. Nothing here is a real booking.
+    </div>
+
+    <header class="top">
+      <img class="avatar" src="/static/brand/drift-mark.svg" alt="" width="44" height="35">
+      <div>
+        <h1>Drift Studio</h1>
+        <p class="sub">Dance classes · workshops · Zumba · studio rental</p>
+      </div>
+      <button id="new-chat" class="ghost" type="button" title="Start a new chat">New chat</button>
+    </header>
+
+    <main id="log" class="log" aria-live="polite">
+      <div class="msg bot">Hi! I'm the Drift Studio assistant. I can help with dance classes, workshops, Zumba and renting the studio for rehearsals or events. What would you like to know?</div>
+    </main>
+
+    <div id="chips" class="chips" aria-label="Example questions">
+      <button type="button">What does Drift Studio offer?</button>
+      <button type="button">Can I book a rehearsal?</button>
+      <button type="button">Can I rent the studio for an event?</button>
+      <button type="button">Where is the studio?</button>
+    </div>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <label for="input" class="sr-only">Your message</label>
+      <textarea id="input" rows="1" maxlength="1000" placeholder="Type your question…" required></textarea>
+      <button id="send" type="submit" aria-label="Send">Send</button>
+    </form>
+    <p class="fineprint">
+      Answers come only from Drift Studio's own info and may be incomplete. Anything you share is saved for
+      this demo only.
+    </p>
+  </div>
+  <script src="/static/chat.js"></script>
+</body>
+</html>
