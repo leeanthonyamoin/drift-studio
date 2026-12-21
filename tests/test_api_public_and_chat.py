@@ -14,7 +14,7 @@ def test_home_has_name_tagline_and_active_announcements(client, db):
     announcements.create(db, announcements.AnnouncementInput("Holiday hours: 10 AM to 3 PM on Dec 24.", "2026-12-20", "2026-12-26"))
     announcements.create(db, announcements.AnnouncementInput("Old news", "2026-01-01", "2026-01-02"))
     data = client.get("/api/v1/public/home").json()
-    assert data["name"]
+    assert data["name"] and all(isinstance(o, str) for o in data["offerings"])
     assert [a["message"] for a in data["announcements"]] == ["Holiday hours: 10 AM to 3 PM on Dec 24."]
 
 

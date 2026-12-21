@@ -47,10 +47,18 @@ def _fact(db: Session, key: str) -> str | None:
     return row.value if row and row.verified and isinstance(row.value, str) else None
 
 
+def _offerings(db: Session) -> list[str]:
+    row = db.get(StudioFact, "studio.offerings")
+    if not (row and row.verified and isinstance(row.value, list)):
+        return []
+    return [o for o in row.value if isinstance(o, str)]
+
+
 def home(db: Session, today: date) -> dict[str, Any]:
     return {
         "name": _fact(db, "studio.name") or "Drift Studio",
         "tagline": _fact(db, "studio.tagline"),
+        "offerings": _offerings(db),
         "announcements": [
             {"id": a.id, "message": a.message, "starts_on": a.starts_on, "ends_on": a.ends_on}
             for a in announcements.active(db, today)

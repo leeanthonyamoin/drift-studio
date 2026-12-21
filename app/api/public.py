@@ -22,6 +22,7 @@ class PublicAnnouncement(BaseModel):
 class HomeOut(BaseModel):
     name: str
     tagline: str | None
+    offerings: list[str]  # e.g. Dance classes, Zumba; empty until the owner confirms them
     announcements: list[PublicAnnouncement]
 
 
