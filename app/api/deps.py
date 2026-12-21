@@ -1,0 +1,51 @@
+"""Shared request dependencies: database session, studio clock, owner login, origin check."""
+
+from datetime import datetime
+from urllib.parse import urlparse
+
+from fastapi import Depends, HTTPException, Request
+from sqlalchemy.orm import Session
+
+from app import auth
+from app.config import get_settings
+from app.db import get_db
+from app.models import OwnerSession
+
+SESSION_COOKIE = "drift_owner"
+SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+
+__all__ = ["get_db", "studio_now", "require_owner", "check_origin", "SESSION_COOKIE"]
+
+
+def studio_now() -> datetime:
+    """Studio-local wall time, naive, matching how class and booking times are stored."""
+    return datetime.now(get_settings().tz).replace(tzinfo=None)
+
+
+def check_origin(request: Request) -> None:
+    """The session cookie is sent automatically, so refuse changes started by another site."""
+    origin = request.headers.get("origin") or request.headers.get("referer")
+    if not origin:
+        raise HTTPException(403, "Cross-site request blocked.")
+    parsed = urlparse(origin)
+    if parsed.netloc == request.headers.get("host"):
+        return
+    if f"{parsed.scheme}://{parsed.netloc}" in get_settings().owner_origins:
+        return
+    raise HTTPException(403, "Cross-site request blocked.")
+
+
+def owner_login_enabled() -> None:
+    """No ADMIN_PASSWORD in .env switches every owner route off."""
+    if not get_settings().admin_password:
+        raise HTTPException(404, "Owner login is switched off.")
+
+
+def require_owner(request: Request, db: Session = Depends(get_db)) -> OwnerSession:
+    owner_login_enabled()
+    session = auth.session_for(db, request.cookies.get(SESSION_COOKIE))
+    if session is None:
+        raise HTTPException(401, "Please log in.")
+    if request.method not in SAFE_METHODS:
+        check_origin(request)
+    return session

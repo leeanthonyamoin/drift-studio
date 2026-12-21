@@ -1,0 +1,44 @@
+# Postgres + the backend + the assistant. The frontend runs on its own (npm run dev).
+# Expects drift-studio-assistant checked out next to this repo.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-drift}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-drift}
+      POSTGRES_DB: ${POSTGRES_DB:-drift}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  assistant:
+    build: ../drift-studio-assistant
+    env_file: ../drift-studio-assistant/.env
+    environment:
+      ASSISTANT_SERVICE_TOKEN: ${ASSISTANT_SERVICE_TOKEN}
+    # No ports: only the backend can reach it, on the internal network.
+    restart: unless-stopped
+
+  backend:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-drift}:${POSTGRES_PASSWORD:-drift}@db:5432/${POSTGRES_DB:-drift}
+      ASSISTANT_URL: http://assistant:8001
+    depends_on:
+      db:
+        condition: service_healthy
+      assistant:
+        condition: service_started
+    # Bound to localhost only: expose it publicly through a tunnel or reverse proxy, not an open port.
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
