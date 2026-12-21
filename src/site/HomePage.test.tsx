@@ -25,14 +25,25 @@ const CONTACT = {
   unknown: [],
 };
 
-test("hero shows the tagline and offerings; only Classes and Studio rental are buttons", async () => {
+test("hero is just the wordmark and two round buttons: Classes and Rental", async () => {
   mockApi({ "GET /public/home": { body: HOME } });
   render(<MemoryRouter><HomePage /></MemoryRouter>);
-  expect(await screen.findByText(HOME.tagline)).toBeInTheDocument();
-  const offers = screen.getByRole("list", { name: "What the studio offers" });
-  expect(within(offers).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Dance classes", "Zumba"]);
-  const tiles = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-  expect(tiles).toEqual(["/classes", "/rental"]);
+  const hero = screen.getByRole("region", { name: "Drift Studio" });
+  const buttons = within(screen.getByRole("navigation", { name: "Start here" })).getAllByRole("link");
+  expect(buttons.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Classes", "/classes"], ["Rental", "/rental"]]);
+  await screen.findByText(HOME.tagline);
+  expect(within(hero).queryByText(HOME.tagline)).toBeNull(); // the tagline lives in its own section now
+});
+
+test("the statement section has the tagline and the offerings; the photo links to the rental page", async () => {
+  mockApi({ "GET /public/home": { body: HOME } });
+  render(<MemoryRouter><HomePage /></MemoryRouter>);
+  const statement = screen.getByRole("region", { name: "About Drift Studio" });
+  expect(await within(statement).findByText(HOME.tagline)).toBeInTheDocument();
+  const offers = within(statement).getByRole("list", { name: "What the studio offers" });
+  expect(within(offers).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["01Dance classes", "02Zumba"]);
+  expect(screen.getByRole("img", { name: /dance hall in the evening/ })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /See rental rates/ })).toHaveAttribute("href", "/rental");
   expect(screen.getByRole("status")).toHaveTextContent("Holiday hours on Dec 24.");
 });
 
