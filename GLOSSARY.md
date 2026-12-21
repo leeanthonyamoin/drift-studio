@@ -57,7 +57,7 @@ A piece of studio information the owner has confirmed and that the assistant may
 _Avoid_: Knowledge, info
 
 **Unverified Fact**:
-Information not yet confirmed (marked TODO_VERIFY in data/studio.json). The assistant never states it.
+Information the owner has not confirmed yet. The assistant never states it.
 _Avoid_: Guess, assumption, TBD
 
 **Lead**:
