@@ -1,6 +1,6 @@
 """One assistant turn: the conversation so far in, the next messages out.
 
-Stateless. The backend (drift-studio-backend) stores every message, runs the
+Stateless. The backend stores every message, runs the
 tools the model asks for and calls again with their results. Nothing here
 touches a database or calls the backend.
 

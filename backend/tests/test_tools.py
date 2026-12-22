@@ -39,7 +39,7 @@ def test_no_tool_output_contains_unverified_values(synced_db, name, args):
     assert "1990" not in out and "1490" not in out and "1690" not in out
 
 
-# The assistant (drift-studio-assistant) defines these tools; both sides must agree on the names.
+# The assistant (assistant/) defines these tools; both sides must agree on the names.
 ASSISTANT_TOOLS = (
     "get_studio_info", "search_classes", "get_camps", "get_rental_info", "estimate_rental_cost",
     "get_rental_policies", "get_faq", "save_rental_inquiry", "handoff_to_staff", "get_booked_times",

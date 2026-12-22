@@ -4,13 +4,7 @@ The chat assistant for Drift Studio, a dance studio in Taytay, Rizal that offers
 
 > Nothing the assistant does books, holds or confirms anything.
 
-It is one of three repos:
-
-| Repo | Job |
-|---|---|
-| [drift-studio-frontend](https://github.com/leeanthonyamoin/drift-studio-frontend) | The site, the owner screens and the embeddable chat widget |
-| [drift-studio-backend](https://github.com/leeanthonyamoin/drift-studio-backend) | The REST API, and the only code that touches the database |
-| **drift-studio-assistant** (this one) | Decides what to say and which tools to call |
+It is one of the three services in this repo; the [main README](../README.md) shows how they fit together.
 
 ```mermaid
 flowchart LR
@@ -20,7 +14,7 @@ flowchart LR
     B --> DB[(Postgres)]
 ```
 
-The widget sends messages to the backend. The backend sends this service the conversation so far; the assistant returns either a reply or the tools it wants to call. The backend runs the tools against the database, stores everything and calls again with the results. See [ADR 0002](docs/adr/0002-three-services-backend-fronts-chat.md).
+The widget sends messages to the backend. The backend sends this service the conversation so far; the assistant returns either a reply or the tools it wants to call. The backend runs the tools against the database, stores everything and calls again with the results. See [ADR 0002](../docs/adr/0002-three-services-backend-fronts-chat.md).
 
 ## The one route
 
@@ -71,7 +65,7 @@ copy .env.example .env
 
 Fill in `OPENAI_API_KEY`, `OPENAI_MODEL` and `ASSISTANT_SERVICE_TOKEN` (the same value as the backend's `.env`). With `gpt-6-luna`, set `OPENAI_REASONING_EFFORT=none`: it refuses function tools with any other effort.
 
-To run everything with Postgres, use `docker compose up --build` in drift-studio-backend; it builds this repo from the folder next to it.
+To run it with the backend and Postgres in Docker, see the [main README](../README.md#run-it-with-docker).
 
 ## Tests
 

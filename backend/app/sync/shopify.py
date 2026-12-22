@@ -23,7 +23,7 @@ from app.models import StudioClass, SyncRun, utcnow
 from app.sync.parser import is_rental_product, parse_variant
 
 log = logging.getLogger(__name__)
-USER_AGENT = "drift-studio-assistant/0.1 (read-only)"
+USER_AGENT = "drift-studio/0.1 (read-only)"
 
 
 def fetch_products(base_url: str, client: httpx.Client | None = None, max_pages: int = 20) -> list[dict[str, Any]]:

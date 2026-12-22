@@ -1,6 +1,6 @@
 """The tools the model may call: names, descriptions and argument schemas.
 
-The backend (drift-studio-backend, app/chat/tools.py) runs them against the
+The backend (backend/app/chat/tools.py) runs them against the
 database; this service only describes them. Both sides must agree on the names.
 Tool order is fixed so the request prefix stays byte-identical (prompt caching).
 """

@@ -2,7 +2,7 @@
 
 from app.assistant.tools import OPENAI_TOOLS, TOOLS
 
-# drift-studio-backend runs these (app/chat/tools.py). Both sides must agree.
+# The backend runs these (backend/app/chat/tools.py). Both sides must agree.
 BACKEND_TOOLS = (
     "get_studio_info", "search_classes", "get_camps", "get_rental_info", "estimate_rental_cost",
     "get_rental_policies", "get_faq", "save_rental_inquiry", "handoff_to_staff", "get_booked_times",

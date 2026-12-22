@@ -1,12 +1,6 @@
 # Drift Studio Backend
 
-The REST API and database for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. It is one of three repos:
-
-| Repo | Job |
-|---|---|
-| [drift-studio-frontend](https://github.com/leeanthonyamoin/drift-studio-frontend) | The site, the owner screens and the embeddable chat widget |
-| **drift-studio-backend** (this one) | The REST API, and the only code that touches the database |
-| [drift-studio-assistant](https://github.com/leeanthonyamoin/drift-studio-assistant) | The LLM logic: prompts, tool definitions and the OpenAI call |
+The REST API and database for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. It is one of the three services in this repo; the [main README](../README.md) shows how they fit together.
 
 ```mermaid
 flowchart LR
@@ -16,7 +10,7 @@ flowchart LR
     B -->|POST /v1/turns + service token| A[Assistant]
 ```
 
-Dependencies run one way only. The widget sends messages to the backend. The backend asks the assistant for a turn, runs any tools it asks for against the database, and stores every message. The assistant never sees the database. See [ADR 0002](docs/adr/0002-three-services-backend-fronts-chat.md).
+Dependencies run one way only. The widget sends messages to the backend. The backend asks the assistant for a turn, runs any tools it asks for against the database, and stores every message. The assistant never sees the database. See [ADR 0002](../docs/adr/0002-three-services-backend-fronts-chat.md).
 
 ## API
 
@@ -85,11 +79,7 @@ copy .env.example .env
 
 Then open http://127.0.0.1:8000/api/docs. Set `ADMIN_PASSWORD` in `.env` to use the owner routes. Chat needs the assistant running on port 8001 with the same `ASSISTANT_SERVICE_TOKEN`.
 
-With Docker (Postgres, backend and assistant; `drift-studio-assistant` must sit next to this folder):
-
-```powershell
-docker compose up --build
-```
+To run it with Postgres and the assistant in Docker, see the [main README](../README.md#run-it-with-docker).
 
 ## Tests
 

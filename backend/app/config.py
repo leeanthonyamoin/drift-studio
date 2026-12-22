@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://studio:studio@localhost:5432/studio"
 
-    # The assistant service (drift-studio-assistant). Only the backend calls it.
+    # The assistant service (assistant/). Only the backend calls it.
     assistant_url: str = "http://localhost:8001"
     assistant_service_token: str = ""
     assistant_timeout_seconds: float = 60

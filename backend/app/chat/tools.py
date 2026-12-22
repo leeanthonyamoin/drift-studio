@@ -1,5 +1,5 @@
 """Runs the tools the assistant asks for. The tool definitions (names, descriptions,
-argument schemas) live in drift-studio-assistant; this module only executes them.
+argument schemas) live in assistant/app/assistant/tools.py; this module only executes them.
 
 TOOL_NAMES must match the assistant's tool list. A name the assistant sends that is
 not here comes back to it as an error, so a mismatch shows up in the chat, not as a crash.

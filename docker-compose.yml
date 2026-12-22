@@ -1,5 +1,6 @@
 # Postgres + the backend + the assistant. The frontend runs on its own (npm run dev).
-# Expects drift-studio-assistant checked out next to this repo.
+# Settings come from backend/.env and assistant/.env:
+#   docker compose --env-file backend/.env up --build
 services:
   db:
     image: postgres:16-alpine
@@ -17,16 +18,16 @@ services:
     restart: unless-stopped
 
   assistant:
-    build: ../drift-studio-assistant
-    env_file: ../drift-studio-assistant/.env
+    build: ./assistant
+    env_file: assistant/.env
     environment:
-      ASSISTANT_SERVICE_TOKEN: ${ASSISTANT_SERVICE_TOKEN}
+      ASSISTANT_SERVICE_TOKEN: ${ASSISTANT_SERVICE_TOKEN:?missing - run docker compose with --env-file backend/.env}
     # No ports: only the backend can reach it, on the internal network.
     restart: unless-stopped
 
   backend:
-    build: .
-    env_file: .env
+    build: ./backend
+    env_file: backend/.env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-drift}:${POSTGRES_PASSWORD:-drift}@db:5432/${POSTGRES_DB:-drift}
       ASSISTANT_URL: http://assistant:8001

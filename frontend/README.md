@@ -10,13 +10,7 @@ The website for Drift Studio, a dance studio in Taytay, Rizal that offers dance 
 
 > Demo assistant. Nothing here is a real booking.
 
-It is one of three repos:
-
-| Repo | Job |
-|---|---|
-| **drift-studio-frontend** (this one) | The site, the owner screens and the embeddable chat widget |
-| [drift-studio-backend](https://github.com/leeanthonyamoin/drift-studio-backend) | The REST API, and the only code that touches the database |
-| [drift-studio-assistant](https://github.com/leeanthonyamoin/drift-studio-assistant) | The LLM logic: prompts, tool definitions and the OpenAI call |
+It is one of the three services in this repo; the [main README](../README.md) shows how they fit together.
 
 ```mermaid
 flowchart LR
@@ -26,7 +20,7 @@ flowchart LR
     B --> A[Assistant]
 ```
 
-Everything talks to the backend only, never to the assistant. See [ADR 0002](docs/adr/0002-three-services-backend-fronts-chat.md).
+Everything talks to the backend only, never to the assistant. See [ADR 0002](../docs/adr/0002-three-services-backend-fronts-chat.md).
 
 ## Stack
 
