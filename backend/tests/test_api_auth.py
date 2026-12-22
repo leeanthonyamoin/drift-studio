@@ -1,0 +1,66 @@
+"""Owner login: cookie session, logout, cross-site protection and the switch-off."""
+
+from app.api import auth as auth_api
+from app.config import get_settings
+from app.ratelimit import RateLimiter
+from tests.conftest import PASSWORD, SAME_SITE
+
+LOGIN = "/api/v1/auth/login"
+
+
+def login(client, password=PASSWORD, headers=SAME_SITE):
+    return client.post(LOGIN, json={"username": "admin", "password": password}, headers=headers)
+
+
+def test_login_sets_an_httponly_cookie_and_me_works(client):
+    res = login(client)
+    assert res.status_code == 200 and res.json() == {"username": "admin"}
+    cookie = res.headers["set-cookie"].lower()
+    assert "drift_owner=" in cookie and "httponly" in cookie and "samesite=lax" in cookie and "path=/api" in cookie
+    assert client.get("/api/v1/auth/me").json() == {"username": "admin"}
+
+
+def test_wrong_password_is_refused(client):
+    assert login(client, "nope").status_code == 401
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
+def test_logout_ends_the_session_on_the_server(client):
+    login(client)
+    token = client.cookies.get("drift_owner")
+    assert client.post("/api/v1/auth/logout", headers=SAME_SITE).status_code == 204
+    client.cookies.set("drift_owner", token, path="/api")  # even a kept copy of the cookie is dead
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
+def test_login_from_another_site_is_blocked(client):
+    assert login(client, headers={"origin": "https://evil.example"}).status_code == 403
+    assert login(client, headers={}).status_code == 403
+
+
+def test_listed_frontend_origin_may_log_in(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "owner_allowed_origins", "http://localhost:5173")
+    assert login(client, headers={"origin": "http://localhost:5173"}).status_code == 200
+
+
+def test_no_password_in_env_switches_owner_login_off(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "admin_password", "")
+    assert login(client).status_code == 404
+    assert client.get("/api/v1/owner/summary").status_code == 404
+
+
+def test_login_attempts_are_rate_limited(client, monkeypatch):
+    monkeypatch.setattr(auth_api, "login_limiter", RateLimiter(2, 100))
+    login(client, "a")
+    login(client, "b")
+    assert login(client).status_code == 429
+
+
+def test_owner_routes_need_a_session(client):
+    for path in ("/api/v1/owner/summary", "/api/v1/owner/leads", "/api/v1/owner/classes", "/api/v1/owner/studio"):
+        assert client.get(path).status_code == 401
+
+
+def test_owner_changes_from_another_site_are_blocked(owner):
+    res = owner.post("/api/v1/owner/faqs", json={"question": "Q?"}, headers={"origin": "https://evil.example"})
+    assert res.status_code == 403

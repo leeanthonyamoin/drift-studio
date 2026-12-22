@@ -1,0 +1,71 @@
+from functools import lru_cache
+from zoneinfo import ZoneInfo
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _origins(value: str) -> list[str]:
+    return [o.strip().rstrip("/") for o in value.split(",") if o.strip()]
+
+
+class Settings(BaseSettings):
+    # str_strip_whitespace: a .env saved with Windows line endings leaves "\r" on every value.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", str_strip_whitespace=True)
+
+    database_url: str = "postgresql+psycopg://studio:studio@localhost:5432/studio"
+
+    # The assistant service (drift-studio-assistant). Only the backend calls it.
+    assistant_url: str = "http://localhost:8001"
+    assistant_service_token: str = ""
+    assistant_timeout_seconds: float = 60
+    max_tool_rounds: int = 6
+
+    # Owner login. Empty password = every owner route is switched off (404).
+    admin_username: str = "admin"
+    admin_password: str = ""
+    owner_session_hours: float = 12
+    # True when served over HTTPS (production). Local dev runs on plain http.
+    cookie_secure: bool = False
+    # Sites allowed to send owner requests besides this one (comma-separated), e.g. the
+    # frontend's address when it is not proxied. Same-host requests are always allowed.
+    owner_allowed_origins: str = ""
+    login_attempts_per_minute: int = 5
+
+    # Drift Studio has no online class catalog: the Shopify class sync is off unless both are set.
+    shopify_store_url: str = ""
+    # Drift Studio's demo class schedule, loaded on the first start when the store sync is off.
+    class_catalog_file: str = "data/products.json"
+    sync_enabled: bool = False
+    sync_interval_hours: float = 6
+
+    # Other websites allowed to call the public and chat API from a browser (the
+    # embedded widget), comma-separated. Empty = same-site only.
+    widget_allowed_origins: str = ""
+    # Where the frontend serves the widget script; shown in the owner's embed code.
+    widget_script_url: str = "http://localhost:5173/widget/drift-chat.js"
+
+    rate_limit_per_minute: int = 8
+    rate_limit_per_day: int = 150
+    max_turns_per_conversation: int = 30
+    max_message_chars: int = 1000
+    trust_proxy_headers: bool = False
+    ip_hash_salt: str = "change-me"
+
+    timezone: str = "Asia/Manila"
+
+    @property
+    def widget_origins(self) -> list[str]:
+        return _origins(self.widget_allowed_origins)
+
+    @property
+    def owner_origins(self) -> list[str]:
+        return _origins(self.owner_allowed_origins)
+
+    @property
+    def tz(self) -> ZoneInfo:
+        return ZoneInfo(self.timezone)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
