@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 
 import { ApiError, authApi, type Owner } from "../api";
-import { LoginPage } from "./LoginPage";
 import "./owner.css";
 
 type Flash = { kind: "ok" | "error"; text: string } | null;
@@ -12,6 +11,8 @@ type OwnerContext = {
   flash: (kind: "ok" | "error", text: string) => void;
   /** Run an owner action: show `ok` when it works, the server's message when it doesn't. */
   run: (action: () => Promise<unknown>, ok: string) => Promise<boolean>;
+  /** The same for a pop-up form: returns the problem for the form to show, or null when it worked. */
+  save: (action: () => Promise<unknown>, ok: string) => Promise<string | null>;
 };
 
 const Ctx = createContext<OwnerContext | null>(null);
@@ -25,6 +26,7 @@ export function useOwner(): OwnerContext {
 const NAV = [
   ["/owner", "Leads & chats"],
   ["/owner/classes", "Classes"],
+  ["/owner/coaches", "Coaches"],
   ["/owner/bookings", "Bookings"],
   ["/owner/studio", "Studio"],
   ["/owner/faqs", "FAQs"],
@@ -33,41 +35,41 @@ const NAV = [
   ["/owner/embed", "Embed"],
 ] as const;
 
-/** Every /owner screen: checks the session, shows the login form when there is none. */
+/** Every /owner screen: checks the session and goes to /owner_login when there is none. */
 export function OwnerLayout() {
   const [owner, setOwner] = useState<Owner | null | undefined>(undefined); // undefined = still checking
   const [notice, setNotice] = useState<Flash>(null);
-  const [offline, setOffline] = useState<string | null>(null);
   const { pathname } = useLocation();
 
   useEffect(() => {
     authApi
       .me()
       .then(setOwner)
-      .catch((err: unknown) => {
-        if (err instanceof ApiError && err.status === 404) setOffline("Owner login is switched off on this server (no ADMIN_PASSWORD).");
-        else if (err instanceof ApiError && err.status !== 401) setOffline(err.message);
-        setOwner(null);
-      });
+      .catch(() => setOwner(null)); // the login page says why, if it isn't just "not logged in"
   }, []);
 
   useEffect(() => setNotice(null), [pathname]);
 
   const flash = useCallback((kind: "ok" | "error", text: string) => setNotice({ kind, text }), []);
 
+  const save = useCallback(async (action: () => Promise<unknown>, ok: string) => {
+    try {
+      await action();
+      setNotice({ kind: "ok", text: ok });
+      return null;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) setOwner(null); // session ended
+      return err instanceof ApiError ? err.message : "Something went wrong.";
+    }
+  }, []);
+
   const run = useCallback(
     async (action: () => Promise<unknown>, ok: string) => {
-      try {
-        await action();
-        setNotice({ kind: "ok", text: ok });
-        return true;
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 401) setOwner(null); // session ended
-        setNotice({ kind: "error", text: err instanceof ApiError ? err.message : "Something went wrong." });
-        return false;
-      }
+      const problem = await save(action, ok);
+      if (problem) setNotice({ kind: "error", text: problem });
+      return !problem;
     },
-    [],
+    [save],
   );
 
   useEffect(() => {
@@ -75,7 +77,7 @@ export function OwnerLayout() {
   }, []);
 
   if (owner === undefined) return <div className="owner-app" aria-busy="true" />;
-  if (owner === null) return <LoginPage onLogin={setOwner} problem={offline} />;
+  if (owner === null) return <Navigate to="/owner_login" replace state={{ from: pathname }} />;
 
   async function logout() {
     await authApi.logout().catch(() => undefined);
@@ -83,7 +85,7 @@ export function OwnerLayout() {
   }
 
   return (
-    <Ctx.Provider value={{ owner, flash, run }}>
+    <Ctx.Provider value={{ owner, flash, run, save }}>
       <div className="owner-app">
         <header className="o-top">
           <span className="o-brand">

@@ -44,8 +44,11 @@ class BookingOut(BaseModel):
 
 
 class SpaceOption(BaseModel):
+    """One room. `space_ids` are all its uses; `id` is the one new bookings are saved under."""
+
     id: str
     name: str
+    space_ids: list[str]
 
 
 class BookingScheduleOut(BaseModel):
@@ -58,7 +61,7 @@ def schedule(db: Session = Depends(get_db)) -> BookingScheduleOut:
     """The next 60 days of bookings, and the Spaces a booking can be for."""
     return BookingScheduleOut(
         bookings=[BookingOut.model_validate(b) for b in bookings.schedule(db, studio_now().date())],
-        spaces=[SpaceOption(id=s.id, name=s.name) for s in studio.spaces(db)],
+        spaces=[SpaceOption(id=r[0].id, name=r[0].name, space_ids=[s.id for s in r]) for r in studio.rooms(db)],
     )
 
 

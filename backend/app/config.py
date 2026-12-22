@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     # frontend's address when it is not proxied. Same-host requests are always allowed.
     owner_allowed_origins: str = ""
     login_attempts_per_minute: int = 5
+    # Class bookings a visitor may try per minute (the per-day limit is rate_limit_per_day).
+    booking_attempts_per_minute: int = 5
 
     # Drift Studio has no online class catalog: the Shopify class sync is off unless both are set.
     shopify_store_url: str = ""

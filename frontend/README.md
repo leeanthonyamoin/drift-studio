@@ -4,8 +4,8 @@
 
 The website for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. It has three parts:
 
-- **The public site:** Home, Classes, Studio rental, Contact and FAQs, all read from the backend.
-- **The owner screens** at `/owner`: leads and chat history, classes, bookings, studio details, FAQs, announcements, data health and the embed code.
+- **The public site:** Home, Classes (with class booking), Studio rental, Contact and FAQs, all read from the backend.
+- **The owner screens** at `/owner`: leads and chat history, classes, coaches, bookings, studio details, FAQs, announcements, data health and the embed code.
 - **The chat widget:** a bubble in the corner, built as its own small script that any site can embed.
 
 > Demo assistant. Nothing here is a real booking.
@@ -38,14 +38,14 @@ npm run gen:api
 |---|---|
 | `src/api/` | `client.ts` is the only `fetch`; `index.ts` has the typed calls; `schema.d.ts` is generated |
 | `src/site/` | The public pages and their layout |
-| `src/owner/` | The owner screens: `OwnerLayout` checks the session and shows the login form when there is none |
+| `src/owner/` | The owner screens: `OwnerLayout` checks the session and goes to `/owner_login` when there is none |
 | `src/widget/` | The chat widget: `api.ts` (backend), `history.ts` (what the box showed), `render.ts` (safe text to DOM), `panel.ts` (UI), `boot.ts` (one per page), `drift-chat.ts` (embeddable entry) |
-| `src/lib/` | Loading data and display formats |
+| `src/lib/` | Loading data, display formats and the pop-up form |
 | `src/styles/` | `site.css` for the public pages; owner styles live in `src/owner/owner.css`, scoped to `.owner-app` |
 
 ## Owner login
 
-The owner signs in on `/owner` with the username and password from the backend's `.env`. The backend sets an HttpOnly session cookie, so the page never sees a token. That only works when the browser sees `/api` on the same site as the page: in development, Vite proxies `/api` to the backend. In production, serve both behind one host, or proxy `/api` the same way.
+The site doesn't link to the login: the owner opens `/owner_login` and signs in with the username and password from the backend's `.env`. The backend sets an HttpOnly session cookie, so the page never sees a token. That only works when the browser sees `/api` on the same site as the page: in development, Vite proxies `/api` to the backend. In production, serve both behind one host, or proxy `/api` the same way.
 
 ## Run it locally
 

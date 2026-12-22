@@ -34,10 +34,10 @@ def test_force_reloads_the_json(engine):
 
 
 def test_owner_classes_survive_a_catalog_reload(engine):
-    from app.manage import classes
+    from app.manage import classes, coaches
 
     db = app_db.session_factory()()
     load_starter_data(db, STUDIO, CATALOG)
-    added = classes.create(db, classes.ClassInput("MAVI", "ZUMBA", None, "2026-12-30", "09:00", "200"))
+    added = classes.create(db, classes.ClassInput([coaches.all_(db)[0].id], "ZUMBA", None, "2026-12-30", "09:00", "200", "30"))
     load_starter_data(db, STUDIO, CATALOG, force=True)
     assert db.get(StudioClass, added.id).removed_at is None

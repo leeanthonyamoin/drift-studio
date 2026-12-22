@@ -72,7 +72,7 @@
     "data_source": "catalog_file",
     "schedule_page_url": "TODO_VERIFY",
     "styles_offered": "Dance classes across levels (Beginner, Intermediate, Advance), dance workshops, and Zumba. See search_classes for the schedule.",
-    "how_to_book": "TODO_VERIFY",
+    "how_to_book": "On this website's Classes page: pick a class, tap Book, then enter your name, a contact and how many spots you need. Each class shows how many spots are left.",
     "payment_methods": "TODO_VERIFY",
     "packages_or_memberships": "TODO_VERIFY",
     "cancellation_policy": "TODO_VERIFY",
@@ -185,7 +185,7 @@
     {
       "id": "how-to-book-class",
       "question": "How do I book a class?",
-      "answer": "TODO_VERIFY"
+      "answer": "On this website's Classes page: pick a class, tap Book, then enter your name, a contact and how many spots you need. Each class shows how many spots are left."
     },
     {
       "id": "how-to-rent",

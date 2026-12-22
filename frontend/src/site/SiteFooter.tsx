@@ -69,9 +69,8 @@ export function SiteFooter() {
 
       <div className="foot-bar">
         <p>© {year} Drift Studio</p>
-        <p className="foot-demo">Demo assistant. Pages are view only. Nothing here is a real booking.</p>
+        <p className="foot-demo">Demo site. Nothing here is a real booking.</p>
         <div className="foot-end">
-          <Link to="/owner">Owner login</Link>
           {social
             .filter(([name]) => SOCIAL_ICONS[name])
             .map(([name, url]) => (

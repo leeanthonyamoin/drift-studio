@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { publicApi, type Schedule, type ScheduleClass } from "../api";
 import { dateBlock, peso } from "../lib/format";
 import { useLoad } from "../lib/useLoad";
+import { BookClass, spotsText } from "./BookClass";
 import { Icon } from "./Icon";
 import { AskButton, LoadError, PageHead } from "./SiteLayout";
 
@@ -19,7 +20,13 @@ export function weekCounts(schedule: Schedule, f: Filters): Record<string, numbe
   );
 }
 
-function Ticket({ c }: { c: ScheduleClass }) {
+function Spots({ c }: { c: ScheduleClass }) {
+  if (c.spots_left == null) return null;
+  const tone = c.spots_left === 0 ? " is-full" : c.spots_left <= 5 ? " is-low" : "";
+  return <span className={`t-spots${tone}`}>{c.spots_left === 0 ? "Full" : `${spotsText(c.spots_left)} left`} <small>of {c.capacity}</small></span>;
+}
+
+function Ticket({ c, onBook }: { c: ScheduleClass; onBook: (c: ScheduleClass) => void }) {
   const coaches = c.coaches.join(" x ");
   return (
     <li className="ticket">
@@ -34,8 +41,14 @@ function Ticket({ c }: { c: ScheduleClass }) {
           {c.piece && ` · ${c.piece}`}
         </span>
       </div>
+      <Spots c={c} />
       <span className="t-price">{peso(c.price_php) ?? "Price TBA"}</span>
-      {c.register_url ? (
+      {c.spots_left != null && (
+        <button type="button" className="btn small t-book" disabled={c.spots_left === 0} onClick={() => onBook(c)} aria-label={`Book ${c.style} at ${c.time}`}>
+          Book
+        </button>
+      )}
+      {c.spots_left == null && c.register_url ? (
         <a className="t-go" href={c.register_url} target="_blank" rel="noopener" aria-label={`Register for ${c.style} at ${c.time}`}>
           <Icon name="arrow" size={20} />
         </a>
@@ -48,7 +61,7 @@ function Ticket({ c }: { c: ScheduleClass }) {
   );
 }
 
-function Agenda({ schedule }: { schedule: Schedule }) {
+function Agenda({ schedule, onBook }: { schedule: Schedule; onBook: (c: ScheduleClass) => void }) {
   const [weekId, setWeekId] = useState(schedule.weeks[0]?.id);
   const [filters, setFilters] = useState<Filters>({ style: "", coach: "" });
   const filtering = Boolean(filters.style || filters.coach);
@@ -110,7 +123,7 @@ function Agenda({ schedule }: { schedule: Schedule }) {
               </div>
               <ol className="tickets" role="list">
                 {shown.map((c) => (
-                  <Ticket key={c.id} c={c} />
+                  <Ticket key={c.id} c={c} onBook={onBook} />
                 ))}
                 <li className="rest">No classes</li>
               </ol>
@@ -129,14 +142,15 @@ function Agenda({ schedule }: { schedule: Schedule }) {
         )}
       </section>
       <p className="fine">
-        Open slots aren't listed. Tap <Icon name="chat" size={14} /> on a class to ask the assistant.
+        Questions about a class? Tap <Icon name="chat" size={14} /> to ask the assistant.
       </p>
     </>
   );
 }
 
 export function ClassesPage() {
-  const { data, error } = useLoad(publicApi.classes);
+  const { data, error, reload } = useLoad(publicApi.classes);
+  const [booking, setBooking] = useState<ScheduleClass | null>(null);
   return (
     <main id="main" className="page">
       <PageHead pageKey="classes" />
@@ -150,7 +164,8 @@ export function ClassesPage() {
           </AskButton>
         </div>
       )}
-      {data && data.count > 0 && <Agenda schedule={data} />}
+      {data && data.count > 0 && <Agenda schedule={data} onBook={setBooking} />}
+      {booking && <BookClass c={booking} onClose={() => setBooking(null)} onBooked={() => void reload()} />}
     </main>
   );
 }

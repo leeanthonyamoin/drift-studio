@@ -34,7 +34,8 @@ TOOLS: list[dict[str, Any]] = [
         "name": "search_classes",
         "description": (
             "Find upcoming regular dance Classes between two dates (inclusive), with coach, style, time, "
-            "price and register link. Use for 'who is teaching this week', 'how much is a class', "
+            "price, capacity and spots left right now. Use for 'who is teaching this week', 'how much is a class', "
+            "'is there a slot left', 'is the class full', "
             "'any femme class on Saturday'. Defaults to the next 7 days. Max range 31 days."
         ),
         "input_schema": {

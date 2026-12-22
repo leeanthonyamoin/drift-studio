@@ -25,6 +25,9 @@ CLASS_PRICE = "350.00"
 ZUMBA_PRICE = "200.00"
 WORKSHOP_PRICE = "600.00"
 
+# Spots per class, by price tier. The hall holds 30 people at most.
+CAPACITY = {CLASS_PRICE: 20, ZUMBA_PRICE: 30, WORKSHOP_PRICE: 25}
+
 # (weekday 0=Mon, start time, coach product title, style, price)
 WEEKLY = [
     (0, time(19, 0), "MAVI", "ZUMBA", ZUMBA_PRICE),
@@ -86,7 +89,7 @@ def build(start: date, weeks: int) -> dict:
                 "variants": [],
             },
         )
-        product["variants"].append({"id": 7200000000 + n + 1, "title": title, "price": price, "created_at": posted})
+        product["variants"].append({"id": 7200000000 + n + 1, "title": title, "price": price, "capacity": CAPACITY[price], "created_at": posted})
 
     return {
         "_note": (

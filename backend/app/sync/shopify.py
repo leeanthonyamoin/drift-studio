@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import session_factory
+from app.manage.coaches import ensure_profiles
 from app.models import StudioClass, SyncRun, utcnow
 from app.sync.parser import is_rental_product, parse_variant
 
@@ -88,12 +89,15 @@ def apply_products(db: Session, products: list[dict[str, Any]], base_url: str) -
             if row.price_php is not None and row.price_php <= 0:
                 row.parse_ok = False
                 row.parse_error = "price is zero"
+            if variant.get("capacity") is not None:  # only our own catalog file has it; a store never does
+                row.capacity = int(variant["capacity"])
             row.last_seen_at = now
             row.removed_at = None
             if vid not in existing:
                 db.add(row)
             if row.parse_ok:
                 run.parsed += 1
+                ensure_profiles(db, row.coaches)
             else:
                 run.unparsed += 1
 

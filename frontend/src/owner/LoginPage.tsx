@@ -1,20 +1,36 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, Navigate, useLocation } from "react-router";
 
-import { ApiError, authApi, type Owner } from "../api";
+import { ApiError, authApi } from "../api";
+import "./owner.css";
 
-export function LoginPage({ onLogin, problem }: { onLogin: (owner: Owner) => void; problem?: string | null }) {
+/** /owner_login: not linked from the site. After logging in, back to the owner screen that was asked for. */
+export function LoginPage() {
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/owner";
+  const [loggedIn, setLoggedIn] = useState(false);
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(problem ?? null);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    document.title = "Owner login · Drift Studio";
+    authApi
+      .me()
+      .then(() => setLoggedIn(true))
+      .catch((err: unknown) => {
+        if (err instanceof ApiError && err.status === 404) setError("Owner login is switched off on this server (no ADMIN_PASSWORD).");
+        else if (err instanceof ApiError && err.status !== 401) setError(err.message);
+      });
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      onLogin(await authApi.login(username, password));
+      await authApi.login(username, password);
+      setLoggedIn(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
       setPassword("");
@@ -23,6 +39,7 @@ export function LoginPage({ onLogin, problem }: { onLogin: (owner: Owner) => voi
     }
   }
 
+  if (loggedIn) return <Navigate to={from} replace />;
   return (
     <div className="owner-app is-login">
       <form className="login-card" onSubmit={submit} aria-labelledby="login-title">

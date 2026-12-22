@@ -13,7 +13,7 @@ A multi-week program in which one coach (or a collab pair) teaches the same piec
 _Avoid_: Course, series, intensive
 
 **Coach**:
-A person who teaches a Class or Camp.
+A person who teaches a Class or Camp. Each has a profile the owner picks from when adding a Class.
 _Avoid_: Instructor, teacher, choreographer
 
 **Collab**:
@@ -24,6 +24,14 @@ _Avoid_: Duo class, joint class
 The dance genre a Class or Camp teaches, e.g. Femme, Open Style, Dancehall.
 _Avoid_: Genre, category
 
+**Capacity**:
+How many spots a Class has. Spots left is the Capacity minus the spots held by Class Bookings.
+_Avoid_: Slots, max pax (that is a Space's capacity)
+
+**Class Booking**:
+One or more spots in a Class held for a visitor, made on the site or entered by the owner. The assistant never makes one.
+_Avoid_: Registration, reservation, Booking (on its own)
+
 ## Rentals
 
 **Venue**:
@@ -31,7 +39,7 @@ A rentable location with its own hours and policies text. Drift Studio has one.
 _Avoid_: Branch, location, studio (on its own)
 
 **Space**:
-One rentable room inside a Venue, with its own size, hourly rate and approximate capacity.
+One rentable room inside a Venue for one kind of use, with its size, hourly rate and approximate capacity. The same room has a Space per use, and renting one takes the whole room.
 _Avoid_: Room, hall, studio (on its own)
 
 **Rental**:

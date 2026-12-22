@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db, studio_now
 from app.api.owner._base import OWNER
 from app.config import get_settings
-from app.manage import bookings, classes
+from app.manage import bookings, class_bookings, classes
 from app.manage.embed import snippet
 from app.models import Camp, Faq, Lead, StudioClass, StudioFact, SyncRun, Venue
 from app.sync.shopify import run_sync
@@ -20,7 +20,8 @@ router = APIRouter(dependencies=OWNER, tags=["owner: data"])
 
 class SummaryOut(BaseModel):
     new_leads: int
-    upcoming_bookings: int
+    upcoming_bookings: int  # studio rentals
+    class_bookings: int  # spots booked in upcoming classes
     upcoming_classes: int
     unanswered_faqs: int
 
@@ -68,6 +69,7 @@ def summary(db: Session = Depends(get_db)) -> SummaryOut:
     return SummaryOut(
         new_leads=db.scalar(select(func.count(Lead.id)).where(Lead.status == "new")) or 0,
         upcoming_bookings=len(bookings.schedule(db, today)),
+        class_bookings=sum(b.spots for b, _ in class_bookings.upcoming(db, today)),
         upcoming_classes=len(classes.upcoming(db, today, days=7)),
         unanswered_faqs=db.scalar(select(func.count(Faq.id)).where(Faq.verified.is_(False))) or 0,
     )

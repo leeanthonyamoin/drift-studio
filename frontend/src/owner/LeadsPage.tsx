@@ -36,7 +36,8 @@ export function LeadsPage() {
       {summary.data && (
         <div className="stats">
           <div className="stat"><strong>{summary.data.new_leads}</strong><span>new leads</span></div>
-          <div className="stat"><strong>{summary.data.upcoming_bookings}</strong><span>bookings in the next 60 days</span></div>
+          <div className="stat"><strong>{summary.data.class_bookings}</strong><span>class spots booked</span></div>
+          <div className="stat"><strong>{summary.data.upcoming_bookings}</strong><span>rentals in the next 60 days</span></div>
           <div className="stat"><strong>{summary.data.upcoming_classes}</strong><span>classes in the next 7 days</span></div>
           <div className="stat"><strong>{summary.data.unanswered_faqs}</strong><span>FAQs with no answer</span></div>
         </div>

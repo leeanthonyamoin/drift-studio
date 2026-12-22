@@ -9,7 +9,7 @@ import { ClassesPage } from "./ClassesPage";
 function cls(id: number, date: string, style: string, coach: string): ScheduleClass {
   return {
     id, starts_at: `${date}T19:00:00`, time: "7:00 PM", coaches: [coach], style, level: null, piece: null,
-    price_php: 350, register_url: null, ask: `Is there a slot left in ${style} with ${coach}?`,
+    price_php: 350, capacity: null, spots_left: null, register_url: null, ask: `Is there a slot left in ${style} with ${coach}?`,
   };
 }
 
@@ -64,6 +64,37 @@ test("coach filter and the ask button", async () => {
   await user.click(screen.getByRole("button", { name: "Ask about Jazz funk at 7:00 PM" }));
   expect(ask).toHaveBeenCalledWith("Is there a slot left in Jazz funk with Trish?");
   delete window.driftChat;
+});
+
+test("booking a class: the pop-up saves the spots and the list shows what is left", async () => {
+  let left = 2;
+  const zumba = () => ({ ...cls(1, "2026-12-23", "Zumba", "Mavi"), capacity: 20, spots_left: left });
+  const full = { ...cls(2, "2026-12-23", "House", "Kai"), capacity: 20, spots_left: 0 };
+  const fetch = mockApi({
+    "GET /public/classes": () => ({ body: { ...SCHEDULE, weeks: [{ ...SCHEDULE.weeks[0], days: [day("2026-12-23", [zumba(), full])] }] } }),
+    "POST /public/classes/1/bookings": () => {
+      left = 0;
+      return { status: 201, body: { reference: 12, starts_at: "2026-12-23T19:00:00", spots: 2, spots_left: 0 } };
+    },
+  });
+  render(<MemoryRouter><ClassesPage /></MemoryRouter>);
+  const user = userEvent.setup();
+  expect(await screen.findByText(/2 spots left/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Book House at 7:00 PM" })).toBeDisabled();
+
+  await user.click(screen.getByRole("button", { name: "Book Zumba at 7:00 PM" }));
+  const form = within(screen.getByRole("dialog", { name: "Book a class" }));
+  await user.type(form.getByLabelText("Name"), "Ana");
+  await user.type(form.getByLabelText("Mobile number or email"), "@ana");
+  expect(form.getAllByRole("option")).toHaveLength(2); // never more than what's left
+  await user.selectOptions(form.getByLabelText("Spots"), "2");
+  await user.click(form.getByRole("button", { name: "Book" }));
+
+  expect(await screen.findByRole("dialog", { name: "Your spot is saved" })).toHaveTextContent("#12");
+  const post = fetch.mock.calls.find(([, init]) => init?.method === "POST");
+  expect(JSON.parse(String(post?.[1]?.body))).toEqual({ name: "Ana", contact: "@ana", spots: 2 });
+  await user.click(screen.getByRole("button", { name: "Done" }));
+  expect(screen.getAllByText(/Full/)).toHaveLength(2);
 });
 
 test("a failed load says so", async () => {

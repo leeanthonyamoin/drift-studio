@@ -11,6 +11,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.manage import class_bookings
 from app.models import Camp, Faq, Policy, Space, StudioClass, StudioFact, Venue, utcnow
 from app.config import get_settings
 from app.sync.shopify import last_successful_sync
@@ -62,7 +63,7 @@ def get_studio_info(db: Session, topic: str) -> dict[str, Any]:
     return {"facts": known, "unknown": unknown}
 
 
-def _fmt_class(c: StudioClass) -> dict[str, Any]:
+def _fmt_class(c: StudioClass, booked: int) -> dict[str, Any]:
     assert c.starts_at is not None
     return {
         "date": c.starts_at.date().isoformat(),
@@ -73,6 +74,8 @@ def _fmt_class(c: StudioClass) -> dict[str, Any]:
         "style": c.style,
         "piece": c.piece,
         "price_php": int(c.price_php) if c.price_php is not None and c.price_php.is_integer() else c.price_php,
+        "capacity": c.capacity,
+        "spots_left": class_bookings.spots_left(c, booked),
         "register_url": c.product_url or None,
     }
 
@@ -117,21 +120,23 @@ def search_classes(
         needle = style.strip().lower()
         rows = [r for r in rows if r.style and (needle in r.style.lower() or r.style.lower() in needle)]
 
+    shown = rows[:MAX_CLASSES_RETURNED]
+    booked = class_bookings.booked_spots(db, [r.id for r in shown])
     prices = [r.price_php for r in rows if r.price_php is not None]
     result: dict[str, Any] = {
         "range": {"from": start.isoformat(), "to": end.isoformat()},
         "as_of": sync.finished_at.isoformat(timespec="minutes") + "Z" if sync and sync.finished_at else None,
         "count": len(rows),
-        "classes": [_fmt_class(r) for r in rows[:MAX_CLASSES_RETURNED]],
+        "classes": [_fmt_class(r, booked.get(r.id, 0)) for r in shown],
         "truncated": len(rows) > MAX_CLASSES_RETURNED,
         "price_range_php": {"min": min(prices), "max": max(prices)} if prices else None,
         "schedule_page_url": None,
-        "unknown": ["remaining_slots", "packages_or_memberships", "discounts"],
+        "unknown": (["spots_left"] if any(r.capacity is None for r in shown) else []) + ["packages_or_memberships", "discounts"],
         "note": (
-            "Slots are not known. Send the register_url so the visitor can check and register."
-            if any(r.product_url for r in rows)
-            else "Slots are not known and there is no online registration. Offer the studio's contact "
-            "channels (get_studio_info topic contact) so the visitor can ask about a slot."
+            "spots_left is live: how many spots of the capacity are still open right now (0 = full, null = not known). "
+            "Visitors book a class themselves with the Book button on this website's Classes page; you can't book for them. "
+            "Where spots_left is null, send the register_url if there is one, or offer the studio's contact channels "
+            "(get_studio_info topic contact)."
         ),
     }
     page = db.get(StudioFact, "classes.schedule_page_url")

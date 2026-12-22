@@ -35,6 +35,11 @@ test("on the home page the header is clear at the top and solid once scrolled", 
   expect(header).toHaveClass("is-clear");
 });
 
+test("the site never links to the owner login", () => {
+  renderAt("/");
+  expect(screen.queryByRole("link", { name: /owner|edit/i })).toBeNull();
+});
+
 test("pages without a photo behind the header keep it solid", () => {
   expect(renderAt("/classes")).not.toHaveClass("is-clear");
 });

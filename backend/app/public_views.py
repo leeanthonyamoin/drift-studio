@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.facts import queries
-from app.manage import announcements
+from app.manage import announcements, class_bookings
 from app.models import Faq, StudioClass, StudioFact
 
 SCHEDULE_DAYS = 14
@@ -75,6 +75,7 @@ def schedule(db: Session, now: datetime, days: int = SCHEDULE_DAYS) -> dict[str,
         .where(StudioClass.starts_at >= now, StudioClass.starts_at <= end)
         .order_by(StudioClass.starts_at, StudioClass.coach_raw)
     ).all()
+    booked = class_bookings.booked_spots(db, [c.id for c in rows])
     by_day: dict[date, list[dict[str, Any]]] = {}
     styles: set[str] = set()
     coaches: set[str] = set()
@@ -94,6 +95,8 @@ def schedule(db: Session, now: datetime, days: int = SCHEDULE_DAYS) -> dict[str,
                 "level": level,
                 "piece": c.piece,
                 "price_php": c.price_php,
+                "capacity": c.capacity,
+                "spots_left": class_bookings.spots_left(c, booked.get(c.id, 0)),
                 "register_url": c.product_url or None,
                 "ask": f"Is there a slot left in {style}{f' ({level})' if level else ''} with "
                 f"{' and '.join(names)} on {c.starts_at:%a %d %b} at {c.starts_at:%I:%M %p}?".replace(" 0", " "),

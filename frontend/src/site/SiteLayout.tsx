@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { useScrolled } from "../lib/useScrolled";
 import { startWidget } from "../widget/boot";
-import { Icon } from "./Icon";
 import { PAGE, PAGES } from "./pages";
 import { SiteFooter } from "./SiteFooter";
 
@@ -20,7 +19,7 @@ export function AskButton({ text, className = "btn", children, label }: { text: 
   );
 }
 
-/** Page heading with the owner's edit link. */
+/** Page heading; also sets the tab title. */
 export function PageHead({ pageKey }: { pageKey: string }) {
   const page = PAGE[pageKey];
   useEffect(() => {
@@ -29,10 +28,6 @@ export function PageHead({ pageKey }: { pageKey: string }) {
   return (
     <div className="page-head">
       <h1>{page.title}</h1>
-      <Link className="edit" to={page.editHref} title="Opens the owner screen (login required)">
-        <Icon name="pencil" size={16} />
-        Edit
-      </Link>
     </div>
   );
 }
@@ -81,10 +76,6 @@ export function SiteLayout() {
             </NavLink>
           ))}
         </nav>
-        <Link className="login" to="/owner/classes">
-          <Icon name="lock" size={16} />
-          <span>Owner login</span>
-        </Link>
       </header>
 
       <Outlet />

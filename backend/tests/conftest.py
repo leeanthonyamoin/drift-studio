@@ -99,18 +99,20 @@ def client(db, monkeypatch) -> TestClient:
     """The API on the seeded test database, with the studio clock fixed at NOW."""
     from app.api import auth as auth_api
     from app.api import chat as chat_api
+    from app.api import class_bookings as public_bookings
     from app.api import public
     from app.ratelimit import RateLimiter
-    from app.api.owner import announcements, bookings, classes, data
+    from app.api.owner import announcements, bookings, class_bookings, classes, coaches, data
     from app.db import get_db
     from app.main import create_app
 
     monkeypatch.setattr(get_settings(), "admin_password", PASSWORD)
-    for module in (public, announcements, bookings, classes, data):
+    for module in (public, public_bookings, announcements, bookings, class_bookings, classes, coaches, data):
         monkeypatch.setattr(module, "studio_now", lambda: NOW)
     # Fresh limits per test: the limiters live for the whole process.
     monkeypatch.setattr(auth_api, "login_limiter", RateLimiter(100, 100))
     monkeypatch.setattr(chat_api, "limiter", RateLimiter(100, 100))
+    monkeypatch.setattr(public_bookings, "limiter", RateLimiter(100, 100))
     app = create_app(run_lifespan=False)
 
     def _db():

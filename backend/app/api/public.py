@@ -35,6 +35,8 @@ class ScheduleClass(BaseModel):
     level: str | None
     piece: str | None
     price_php: float | None
+    capacity: int | None
+    spots_left: int | None  # None = capacity not set, so the class can't be booked online
     register_url: str | None
     ask: str  # a ready-made question for the chat widget
 

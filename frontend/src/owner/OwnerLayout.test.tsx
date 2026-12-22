@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { mockApi } from "../test/fetch";
+import { LoginPage } from "./LoginPage";
 import { OwnerLayout, useOwner } from "./OwnerLayout";
 
 function Screen() {
@@ -19,6 +20,7 @@ function show() {
   render(
     <MemoryRouter initialEntries={["/owner"]}>
       <Routes>
+        <Route path="owner_login" element={<LoginPage />} />
         <Route path="owner" element={<OwnerLayout />}>
           <Route index element={<Screen />} />
         </Route>

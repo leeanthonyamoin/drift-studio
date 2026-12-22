@@ -2,7 +2,7 @@
 
 # Drift Studio
 
-The website, owner screens and AI chat assistant for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. Visitors ask the chat about classes, prices and rental; it answers from facts the owner has confirmed and passes everything else to staff.
+The website, owner screens and AI chat assistant for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. Visitors book classes on the site and ask the chat about classes, open spots, prices and rental; it answers from facts the owner has confirmed and passes everything else to staff.
 
 > Demo assistant. Nothing here is a real booking.
 
@@ -56,7 +56,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The owner screens are at `/owner`.
+Open http://localhost:5173. The site doesn't link to the owner screens: log in at http://localhost:5173/owner_login.
 
 ## Run it without Docker
 

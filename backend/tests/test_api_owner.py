@@ -6,26 +6,36 @@ from app.models import Booking, Lead
 from tests.conftest import NOW
 
 API = "/api/v1/owner"
-CLASS = {"coaches": "MAVI x KAI", "style": "HIP HOP (BEGINNER)", "class_date": "2026-12-23", "start_time": "7:00 PM", "price_php": 350}
+CLASS = {"capacity": 20, "style": "HIP HOP (BEGINNER)", "class_date": "2026-12-23", "start_time": "7:00 PM", "price_php": 350}
+
+
+def a_class(owner, *names, **over):
+    """A class form with these coaches picked, adding their profiles."""
+    known = {c["name"]: c["id"] for c in owner.get(f"{API}/coaches").json()}
+    for n in names:
+        if n not in known:
+            known[n] = owner.post(f"{API}/coaches", json={"name": n}).json()["id"]
+    return {**CLASS, "coach_ids": [known[n] for n in names], **over}
 
 
 def test_summary_counts(owner):
     data = owner.get(f"{API}/summary").json()
-    assert set(data) == {"new_leads", "upcoming_bookings", "upcoming_classes", "unanswered_faqs"}
+    assert set(data) == {"new_leads", "upcoming_bookings", "class_bookings", "upcoming_classes", "unanswered_faqs"}
 
 
 # --- Classes -----------------------------------------------------------------
 
 
 def test_add_edit_and_remove_a_class(owner):
-    res = owner.post(f"{API}/classes", json=CLASS)
+    form = a_class(owner, "MAVI", "KAI")
+    res = owner.post(f"{API}/classes", json=form)
     assert res.status_code == 201, res.text
     added = res.json()
     assert added["coaches"] == ["MAVI", "KAI"] and added["added_by_owner"] is True
     assert added["starts_at"] == "2026-12-23T19:00:00"
 
-    edited = owner.put(f"{API}/classes/{added['id']}", json={**CLASS, "price_php": "400"}).json()
-    assert edited["price_php"] == 400
+    edited = owner.put(f"{API}/classes/{added['id']}", json={**form, "price_php": "400", "capacity": "15"}).json()
+    assert edited["price_php"] == 400 and edited["capacity"] == 15 and edited["booked"] == 0
     assert any(c["id"] == added["id"] for c in owner.get(f"{API}/classes").json())
 
     assert owner.delete(f"{API}/classes/{added['id']}").status_code == 204
@@ -33,12 +43,12 @@ def test_add_edit_and_remove_a_class(owner):
 
 
 def test_bad_class_input_is_a_readable_422(owner):
-    res = owner.post(f"{API}/classes", json={**CLASS, "class_date": "next tuesday"})
+    res = owner.post(f"{API}/classes", json=a_class(owner, "MAVI", class_date="next tuesday"))
     assert res.status_code == 422 and res.json()["detail"] == "Date must be a date like 2027-01-16."
 
 
 def test_unknown_fields_are_refused(owner):
-    assert owner.post(f"{API}/classes", json={**CLASS, "is_admin": True}).status_code == 422
+    assert owner.post(f"{API}/classes", json=a_class(owner, "MAVI", is_admin=True)).status_code == 422
 
 
 # --- Bookings ----------------------------------------------------------------
@@ -109,11 +119,11 @@ def test_studio_details_and_saving_a_fact(owner):
     assert owner.patch(f"{API}/studio/facts", json={"values": {"secret.key": "x"}}).status_code == 422
 
 
-def test_save_a_space_and_a_venue(owner):
+def test_save_a_room_and_a_venue(owner):
     venue = owner.get(f"{API}/studio").json()["venues"][0]
-    space = venue["spaces"][0]
-    saved = owner.put(f"{API}/studio/spaces/{space['id']}", json={"name": space["name"], "rate_php_per_hour": 1500, "capacity_pax": "40"}).json()
-    assert saved["rate_php_per_hour"] == 1500 and saved["capacity_pax"] == 40
+    room = venue["rooms"][0]
+    saved = owner.put(f"{API}/studio/rooms/{room['id']}", json={"name": room["name"], "rates": {room["id"]: 1500}, "capacity_pax": "40"}).json()
+    assert saved["rates"][0]["rate_php_per_hour"] == 1500 and saved["capacity_pax"] == 40
     saved = owner.put(f"{API}/studio/venues/{venue['id']}", json={"open_time": "9:00 AM", "close_time": "22:00", "address": ""}).json()
     assert saved["open_time"] == "09:00" and "address" in saved["unknown"]
 

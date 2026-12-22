@@ -142,11 +142,37 @@ class StudioClass(Base):
     piece: Mapped[str | None] = mapped_column(String(200))
     starts_at: Mapped[datetime | None] = mapped_column(DateTime, index=True)  # studio-local
     price_php: Mapped[float | None] = mapped_column(Float)
+    capacity: Mapped[int | None] = mapped_column(Integer)  # None = not set: no online booking
     parse_ok: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     parse_error: Mapped[str | None] = mapped_column(String(200))
     first_seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     last_seen_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     removed_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class Coach(Base):
+    """A coach's profile. Classes refer to coaches by name (see app/manage/coaches.py)."""
+
+    __tablename__ = "coaches"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(80), unique=True)
+    styles: Mapped[str | None] = mapped_column(String(200))
+    contact: Mapped[str | None] = mapped_column(String(200))  # owner only, never public
+    bio: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class ClassBooking(Base):
+    """A visitor holding one or more spots in a Class. Cancelling deletes the row."""
+
+    __tablename__ = "class_bookings"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    class_id: Mapped[int] = mapped_column(ForeignKey("classes.id"), index=True)
+    name: Mapped[str] = mapped_column(String(150))
+    contact: Mapped[str] = mapped_column(String(200))
+    spots: Mapped[int] = mapped_column(Integer, default=1)
+    source: Mapped[str] = mapped_column(String(10), default="web")  # web | owner
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class SyncRun(Base):

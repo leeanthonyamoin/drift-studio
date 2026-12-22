@@ -1,5 +1,5 @@
 """Studio details: facts (about, location, contact, class booking), the Venue's
-hours and booking rules, and each Space's size, rate and capacity.
+hours and booking rules, and each room's size, capacity and rates.
 
 Clearing a field makes it an Unverified Fact again, so the assistant goes back
 to "I'm not sure" and hands off.
@@ -117,26 +117,42 @@ def update_venue(db: Session, venue_id: str, data: VenueInput) -> Venue:
 
 
 @dataclass
-class SpaceInput:
+class RoomInput:
     name: str
     size_sqm: str | None
-    rate_php_per_hour: str | None
     capacity_pax: str | None
-    capacity_is_max: bool = False
+    capacity_is_max: bool
+    rates: dict[str, str | None]  # Space id -> hourly rate; one Space per use of the room
 
 
-def update_space(db: Session, space_id: str, data: SpaceInput) -> Space:
-    space = db.get(Space, space_id)
-    if space is None:
-        raise InvalidInput("That space no longer exists.")
-    space.name = parsing.text(data.name, "Space name", required=True, limit=100)
-    space.size_sqm = parsing.number(data.size_sqm, "Size", minimum=1, integer=True)
-    space.rate_php_per_hour = parsing.number(data.rate_php_per_hour, "Hourly rate", minimum=1, integer=True)
-    space.capacity_pax = parsing.number(data.capacity_pax, "Capacity", minimum=1, integer=True)
-    space.capacity_is_max = bool(data.capacity_is_max)
+def rooms(db: Session, venue_id: str | None = None) -> list[list[Space]]:
+    """Spaces grouped by room: the same room is stored once per use, each with its own rate."""
+    q = select(Space).order_by(Space.venue_id, Space.position)
+    if venue_id:
+        q = q.where(Space.venue_id == venue_id)
+    grouped: dict[tuple[str, str], list[Space]] = {}
+    for s in db.scalars(q):
+        grouped.setdefault((s.venue_id, s.name), []).append(s)
+    return list(grouped.values())
+
+
+def update_room(db: Session, space_id: str, data: RoomInput) -> list[Space]:
+    """Save a room: its size and capacity apply to every use, each use keeps its own rate."""
+    room = next((r for r in rooms(db) if any(s.id == space_id for s in r)), None)
+    if room is None:
+        raise InvalidInput("That room no longer exists.")
+    unknown = set(data.rates) - {s.id for s in room}
+    if unknown:
+        raise InvalidInput("That rate doesn't belong to this room.")
+    name = parsing.text(data.name, "Room name", required=True, limit=100)
+    if any(other[0].name == name and other[0].venue_id == room[0].venue_id for other in rooms(db) if other[0].id != room[0].id):
+        raise InvalidInput(f"There is already a room named {name}.")
+    size = parsing.number(data.size_sqm, "Size", minimum=1, integer=True)
+    capacity = parsing.number(data.capacity_pax, "Capacity", minimum=1, integer=True)
+    rates = {k: parsing.number(v, "Hourly rate", minimum=1, integer=True) for k, v in data.rates.items()}
+    for s in room:
+        s.name, s.size_sqm, s.capacity_pax, s.capacity_is_max = name, size, capacity, bool(data.capacity_is_max)
+        if s.id in rates:
+            s.rate_php_per_hour = rates[s.id]
     db.commit()
-    return space
-
-
-def spaces(db: Session) -> list[Space]:
-    return list(db.scalars(select(Space).order_by(Space.venue_id, Space.position)))
+    return room

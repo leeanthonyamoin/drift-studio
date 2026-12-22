@@ -1,4 +1,4 @@
-"""Delete stored conversations and leads (personal data).
+"""Delete stored conversations, leads and class bookings (personal data).
 
     python -m scripts.purge --older-than-days 30
     python -m scripts.purge --all
@@ -10,7 +10,7 @@ from datetime import timedelta
 from sqlalchemy import delete
 
 from app.db import init_db, session_factory
-from app.models import Conversation, Lead, Message, utcnow
+from app.models import ClassBooking, Conversation, Lead, Message, StudioClass, utcnow
 
 
 def main() -> None:
@@ -22,17 +22,21 @@ def main() -> None:
     init_db()
     with session_factory()() as db:
         if args.all:
+            booked = db.execute(delete(ClassBooking)).rowcount
             leads = db.execute(delete(Lead)).rowcount
             db.execute(delete(Message))
             convs = db.execute(delete(Conversation)).rowcount
         else:
             cutoff = utcnow() - timedelta(days=args.older_than_days)
             old = [c.id for c in db.query(Conversation).filter(Conversation.last_message_at < cutoff)]
+            # By class date, not booking date: a booking for a class still to come is needed.
+            past = [c.id for c in db.query(StudioClass).filter(StudioClass.starts_at < cutoff)]
+            booked = db.execute(delete(ClassBooking).where(ClassBooking.class_id.in_(past))).rowcount
             leads = db.execute(delete(Lead).where(Lead.created_at < cutoff)).rowcount
             db.execute(delete(Message).where(Message.conversation_id.in_(old)))
             convs = db.execute(delete(Conversation).where(Conversation.id.in_(old))).rowcount
         db.commit()
-    print(f"Deleted {convs} conversations and {leads} leads.")
+    print(f"Deleted {convs} conversations, {leads} leads and {booked} class bookings.")
 
 
 if __name__ == "__main__":

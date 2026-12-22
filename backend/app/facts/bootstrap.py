@@ -12,7 +12,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.facts.seed import load_studio_json, seed
-from app.models import StudioClass, StudioFact
+from app.manage.coaches import ensure_profiles
+from app.models import Coach, StudioClass, StudioFact
 from app.sync.shopify import load_catalog_file
 
 
@@ -46,4 +47,7 @@ def load_starter_data(db: Session, studio_path: Path, catalog_path: Path | None,
         notes.append(f"classes parsed={run.parsed} unparsed={run.unparsed} from {catalog_path.name}")
     else:
         notes.append("classes kept")
+    if db.scalars(select(Coach.id).limit(1)).first() is None:  # a database from before coach profiles
+        ensure_profiles(db, [n for names in db.scalars(select(StudioClass.coaches).where(StudioClass.parse_ok.is_(True))) for n in names])
+        db.commit()
     return BootstrapResult(facts_loaded, classes_loaded, "; ".join(notes))

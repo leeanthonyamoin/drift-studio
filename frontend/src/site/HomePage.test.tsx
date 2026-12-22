@@ -57,5 +57,5 @@ test("footer lists every page, the studio's contacts and the demo line", async (
   expect(screen.getAllByRole("link", { name: "TikTok" })).toHaveLength(2); // text link and icon
   expect(screen.getByText("Taytay, Rizal")).toBeInTheDocument();
   expect(screen.getByText(/Nothing here is a real booking/)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Owner login" })).toHaveAttribute("href", "/owner");
+  expect(screen.queryByRole("link", { name: /owner/i })).toBeNull(); // reached by its address only: /owner_login
 });

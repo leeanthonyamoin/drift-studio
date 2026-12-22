@@ -2,8 +2,8 @@
 
 from fastapi import APIRouter
 
-from app.api.owner import announcements, bookings, classes, data, faqs, leads, studio
+from app.api.owner import announcements, bookings, class_bookings, classes, coaches, data, faqs, leads, studio
 
 router = APIRouter(prefix="/owner")
-for module in (data, leads, classes, bookings, studio, faqs, announcements):
+for module in (data, leads, classes, coaches, class_bookings, bookings, studio, faqs, announcements):
     router.include_router(module.router)

@@ -81,7 +81,7 @@ def test_classes_this_week(synced_db):
     assert first["coaches"] == ["MAVI"] and first["style"] == "ZUMBA" and first["price_php"] == 200
     assert first["register_url"] == "https://shop.example/products/mavi"
     assert out["price_range_php"] == {"min": 200, "max": 600}
-    assert "remaining_slots" in out["unknown"]
+    assert "spots_left" in out["unknown"] and first["spots_left"] is None  # a store schedule has no capacity
     assert out["as_of"]
 
 

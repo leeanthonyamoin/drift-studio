@@ -12,34 +12,35 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.manage import parsing
+from app.manage import class_bookings, coaches, parsing
 from app.manage.errors import InvalidInput
 from app.models import StudioClass, utcnow
-from app.sync.parser import split_coaches
 
 
 @dataclass
 class ClassInput:
-    coaches: str  # "MAVI" or "NIKKO x SOLEIL"
+    coach_ids: list[int]  # picked from the coach profiles
     style: str  # e.g. "HIP HOP (BEGINNER)"
     piece: str | None
     class_date: str
     start_time: str
     price_php: str
+    capacity: str
 
-    def validated(self) -> dict:
-        coaches = split_coaches(parsing.text(self.coaches, "Coach", required=True, limit=200))
+    def validated(self, db: Session) -> dict:
+        names = coaches.names_for(db, self.coach_ids)
         when = datetime.combine(
             parsing.day(self.class_date, "Date"), parsing.clock(self.start_time, "Start time")
         )
         price = parsing.number(self.price_php, "Price", required=True, minimum=1)
         return {
-            "coaches": coaches,
-            "coach_raw": " x ".join(coaches),
+            "coaches": names,
+            "coach_raw": " x ".join(names),
             "style": parsing.text(self.style, "Style", required=True, limit=120),
             "piece": parsing.text(self.piece, "Piece", limit=200),
             "starts_at": when,
             "price_php": float(price),
+            "capacity": parsing.number(self.capacity, "Capacity", required=True, minimum=1, integer=True),
         }
 
 
@@ -69,6 +70,7 @@ def _apply(row: StudioClass, fields: dict) -> None:
     row.piece = fields["piece"]
     row.starts_at = fields["starts_at"]
     row.price_php = fields["price_php"]
+    row.capacity = fields["capacity"]
     row.title_raw = f"{fields['style']} (added by owner)"
     row.parse_ok = True
     row.parse_error = None
@@ -76,7 +78,7 @@ def _apply(row: StudioClass, fields: dict) -> None:
 
 
 def create(db: Session, data: ClassInput) -> StudioClass:
-    fields = data.validated()
+    fields = data.validated(db)
     lowest = db.scalar(select(func.min(StudioClass.shopify_variant_id))) or 0
     new_id = min(lowest, 0) - 1
     row = StudioClass(
@@ -94,7 +96,11 @@ def create(db: Session, data: ClassInput) -> StudioClass:
 
 def update(db: Session, class_id: int, data: ClassInput) -> StudioClass:
     row = get(db, class_id)
-    _apply(row, data.validated())
+    fields = data.validated(db)
+    booked = class_bookings.booked_spots(db, [row.id]).get(row.id, 0)
+    if fields["capacity"] < booked:
+        raise InvalidInput(f"{booked} spots are already booked, so the capacity can't be lower than that.")
+    _apply(row, fields)
     db.commit()
     return row
 
@@ -102,5 +108,8 @@ def update(db: Session, class_id: int, data: ClassInput) -> StudioClass:
 def remove(db: Session, class_id: int) -> None:
     """Hide a class from visitors (kept for the record, like a class dropped from a store catalog)."""
     row = get(db, class_id)
+    booked = class_bookings.booked_spots(db, [row.id]).get(row.id, 0)
+    if booked:
+        raise InvalidInput(f"This class has {booked} booked {'spot' if booked == 1 else 'spots'}. Contact those visitors and cancel their bookings first.")
     row.removed_at = utcnow()
     db.commit()

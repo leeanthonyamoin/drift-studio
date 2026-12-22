@@ -19,9 +19,10 @@ Everything lives under `/api/v1`. The OpenAPI schema is at `/api/v1/openapi.json
 | Area | Routes | Who |
 |---|---|---|
 | Public | `GET /public/home`, `/classes`, `/contact`, `/rental`, `/faqs` | Anyone |
+| Class booking | `POST /public/classes/{id}/bookings` `{name, contact, spots}` | Anyone (rate limited) |
 | Chat | `POST /chat` `{message, conversation_id?}` → `{conversation_id, reply}` | Anyone (rate limited) |
 | Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Owner |
-| Owner | `/owner/summary`, `/leads`, `/conversations`, `/classes`, `/bookings`, `/studio`, `/faqs`, `/announcements`, `/data-health`, `/sync`, `/embed` | Owner (cookie) |
+| Owner | `/owner/summary`, `/leads`, `/conversations`, `/classes`, `/coaches`, `/class-bookings`, `/bookings`, `/studio`, `/faqs`, `/announcements`, `/data-health`, `/sync`, `/embed` | Owner (cookie) |
 
 Owner input that can't be saved comes back as `422` with a `detail` message written for the owner to read.
 
@@ -49,6 +50,12 @@ and gets back the messages to store, plus the reply when there is one:
 ```
 
 When the last appended message has `tool_calls`, `reply` is `null`. The backend runs those tools ([app/chat/tools.py](app/chat/tools.py)), stores the results and calls again, up to `MAX_TOOL_ROUNDS` times. The assistant may only add `assistant` and `system` messages; anything else is refused.
+
+### Class bookings
+
+A class with a capacity can be booked on the site. A booking holds its spots at once, and can't go over the capacity. The assistant reads the same live count (`spots_left` in `search_classes`) but can't book. The owner can't lower a class's capacity below what's booked, or remove a class that has bookings.
+
+One room is stored as several Spaces, one per use, each with its own rate. A rental for any use blocks the whole room.
 
 ## Where the data lives
 

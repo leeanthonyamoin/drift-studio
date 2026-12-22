@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -46,4 +46,20 @@ def get_db() -> Iterator[Session]:
 def init_db() -> None:
     from app import models  # noqa: F401  (registers tables)
 
-    Base.metadata.create_all(get_engine())
+    engine = get_engine()
+    Base.metadata.create_all(engine)
+    _add_class_capacity(engine)
+
+
+# Used once, for databases made before classes had a capacity.
+STARTER_CLASS_CAPACITY = 20
+
+
+def _add_class_capacity(engine: Engine) -> None:
+    """create_all never changes an existing table, so add the column to older databases here."""
+    if "capacity" in {c["name"] for c in inspect(engine).get_columns("classes")}:
+        return
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE classes ADD COLUMN capacity INTEGER"))
+        # Classes with a store page are registered there; the studio's own ones get a starting capacity.
+        conn.execute(text("UPDATE classes SET capacity = :n WHERE product_url = ''"), {"n": STARTER_CLASS_CAPACITY})

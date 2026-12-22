@@ -49,6 +49,9 @@
 .owner-app .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; }
 .owner-app .grid.wide { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .owner-app .span-2 { grid-column: span 2; }
+.owner-app .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+.owner-app .grid.two select { width: 100%; padding: 6px 8px; }
+@media (max-width: 560px) { .owner-app .grid.two { grid-template-columns: minmax(0, 1fr); } .owner-app .grid.two .span-2 { grid-column: auto; } }
 .owner-app .actions { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
 .owner-app pre { white-space: pre-wrap; word-break: break-word; margin: 0; font: 12px/1.4 ui-monospace, Consolas, monospace; }
 .owner-app code { font: 12px ui-monospace, Consolas, monospace; }
@@ -61,6 +64,40 @@
 .owner-app .stat { background: #fff; border: 1px solid var(--o-line); border-radius: 8px; padding: 12px 14px; }
 .owner-app .stat strong { display: block; font-size: 24px; line-height: 1.1; }
 .owner-app .stat span { color: var(--o-muted); font-size: 12px; }
+
+/* A list screen: title on the left, its one action on the right */
+.owner-app .page-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.owner-app .page-bar .primary { padding: 7px 16px; }
+.owner-app .clip { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.owner-app .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.owner-app .tabs button { padding: 7px 14px; border-radius: 99px; font-weight: 600; }
+.owner-app .tabs button[aria-pressed="true"] { background: var(--o-ink); border-color: var(--o-ink); color: #fff; }
+
+/* Pop-up forms (src/lib/Modal.tsx) */
+.owner-app .modal { width: min(620px, calc(100vw - 32px)); padding: 20px 22px; border-radius: 12px; }
+.owner-app .modal-head h2 { margin: 0; font-size: 18px; }
+.owner-app .modal-x { border: 0; padding: 0; font-size: 24px; }
+.owner-app .modal input, .owner-app .modal textarea, .owner-app .modal select { min-height: 38px; }
+.owner-app .modal .modal-actions button { padding: 8px 18px; }
+
+/* Studio: section buttons on the left, one section's settings on the right */
+.owner-app .settings { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 14px; }
+.owner-app .settings-nav { display: grid; gap: 4px; position: sticky; top: 16px; }
+.owner-app .settings-nav button { padding: 10px 14px; text-align: left; font-weight: 600; background: transparent; border-color: transparent; }
+.owner-app .settings-nav button:hover { background: #fff; }
+.owner-app .settings-nav button[aria-current="true"] { background: #fff; border-color: var(--o-line); box-shadow: inset 3px 0 0 var(--o-accent); color: #b84a00; }
+.owner-app .settings .card { padding: 20px 22px; }
+.owner-app .settings h2 { margin: 0 0 16px; font-size: 18px; }
+.owner-app .settings h3 { margin: 22px 0 10px; font-size: 14px; }
+.owner-app .settings label { font-size: 13px; }
+.owner-app .settings input:not([type="checkbox"]), .owner-app .settings textarea { font-size: 15px; padding: 9px 11px; }
+.owner-app .settings textarea { min-height: 110px; }
+.owner-app .settings textarea.json { min-height: 180px; font-size: 13px; }
+.owner-app .fields { display: grid; gap: 16px; }
+@media (max-width: 760px) {
+  .owner-app .settings { grid-template-columns: minmax(0, 1fr); }
+  .owner-app .settings-nav { position: static; display: flex; flex-wrap: wrap; }
+}
 
 /* Login */
 .owner-app.is-login { display: grid; place-items: center; padding: 24px; }

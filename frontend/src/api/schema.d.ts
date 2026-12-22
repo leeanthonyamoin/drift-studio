@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/classes/{class_id}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book Class */
+        post: operations["book_class_api_v1_public_classes__class_id__bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat": {
         parameters: {
             query?: never;
@@ -332,6 +349,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/coaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Coaches */
+        get: operations["list_coaches_api_v1_owner_coaches_get"];
+        put?: never;
+        /** Add Coach */
+        post: operations["add_coach_api_v1_owner_coaches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/coaches/{coach_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Coach */
+        put: operations["edit_coach_api_v1_owner_coaches__coach_id__put"];
+        post?: never;
+        /** Delete Coach */
+        delete: operations["delete_coach_api_v1_owner_coaches__coach_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/class-bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Class Bookings */
+        get: operations["list_class_bookings_api_v1_owner_class_bookings_get"];
+        put?: never;
+        /** Add Class Booking */
+        post: operations["add_class_booking_api_v1_owner_class_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/class-bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel Class Booking */
+        delete: operations["cancel_class_booking_api_v1_owner_class_bookings__booking_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/owner/bookings": {
         parameters: {
             query?: never;
@@ -441,7 +529,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/owner/studio/spaces/{space_id}": {
+    "/api/v1/owner/studio/rooms/{room_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -449,8 +537,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Save Space */
-        put: operations["save_space_api_v1_owner_studio_spaces__space_id__put"];
+        /** Save Room */
+        put: operations["save_room_api_v1_owner_studio_rooms__room_id__put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -639,10 +727,36 @@ export interface components {
             /** Reply */
             reply: string;
         };
+        /** ClassBookingIn */
+        ClassBookingIn: {
+            /** Name */
+            name: string;
+            /** Contact */
+            contact: string;
+            /**
+             * Spots
+             * @default 1
+             */
+            spots: number;
+        };
+        /** ClassBookingOut */
+        ClassBookingOut: {
+            /** Reference */
+            reference: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Spots */
+            spots: number;
+            /** Spots Left */
+            spots_left: number;
+        };
         /** ClassIn */
         ClassIn: {
-            /** Coaches */
-            coaches: string;
+            /** Coach Ids */
+            coach_ids: number[];
             /** Style */
             style: string;
             /** Piece */
@@ -653,6 +767,8 @@ export interface components {
             start_time: string;
             /** Price Php */
             price_php: string;
+            /** Capacity */
+            capacity: string;
         };
         /** ClassOut */
         ClassOut: {
@@ -670,6 +786,10 @@ export interface components {
             starts_at: string | null;
             /** Price Php */
             price_php: number | null;
+            /** Capacity */
+            capacity: number | null;
+            /** Booked */
+            booked: number;
             /** Added By Owner */
             added_by_owner: boolean;
         };
@@ -683,6 +803,32 @@ export interface components {
             coaches: string[];
             /** Count */
             count: number;
+        };
+        /** CoachIn */
+        CoachIn: {
+            /** Name */
+            name: string;
+            /** Styles */
+            styles?: string | null;
+            /** Contact */
+            contact?: string | null;
+            /** Bio */
+            bio?: string | null;
+        };
+        /** CoachOut */
+        CoachOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Styles */
+            styles: string | null;
+            /** Contact */
+            contact: string | null;
+            /** Bio */
+            bio: string | null;
+            /** Upcoming Classes */
+            upcoming_classes: number;
         };
         /** ContactOut */
         ContactOut: {
@@ -899,6 +1045,49 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** OwnerClassBookingIn */
+        OwnerClassBookingIn: {
+            /** Class Id */
+            class_id: number;
+            /** Name */
+            name: string;
+            /** Contact */
+            contact: string;
+            /**
+             * Spots
+             * @default 1
+             */
+            spots: string;
+        };
+        /** OwnerClassBookingOut */
+        OwnerClassBookingOut: {
+            /** Id */
+            id: number;
+            /** Class Id */
+            class_id: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Style */
+            style: string | null;
+            /** Coach Raw */
+            coach_raw: string;
+            /** Name */
+            name: string;
+            /** Contact */
+            contact: string;
+            /** Spots */
+            spots: number;
+            /** Source */
+            source: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** OwnerOut */
         OwnerOut: {
             /** Username */
@@ -972,8 +1161,53 @@ export interface components {
             /** Rates */
             rates: components["schemas"]["RoomRate"][];
         };
+        /** RoomIn */
+        RoomIn: {
+            /** Name */
+            name: string;
+            /** Size Sqm */
+            size_sqm?: string | null;
+            /**
+             * Rates
+             * @default {}
+             */
+            rates: {
+                [key: string]: string | null;
+            };
+            /** Capacity Pax */
+            capacity_pax?: string | null;
+            /**
+             * Capacity Is Max
+             * @default false
+             */
+            capacity_is_max: boolean;
+        };
+        /** RoomOut */
+        RoomOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Size Sqm */
+            size_sqm: number | null;
+            /** Capacity Pax */
+            capacity_pax: number | null;
+            /** Capacity Is Max */
+            capacity_is_max: boolean;
+            /** Rates */
+            rates: components["schemas"]["RoomRateOut"][];
+        };
         /** RoomRate */
         RoomRate: {
+            /** Use */
+            use: string;
+            /** Rate Php Per Hour */
+            rate_php_per_hour: number | null;
+        };
+        /** RoomRateOut */
+        RoomRateOut: {
+            /** Space Id */
+            space_id: string;
             /** Use */
             use: string;
             /** Rate Php Per Hour */
@@ -1000,6 +1234,10 @@ export interface components {
             piece: string | null;
             /** Price Php */
             price_php: number | null;
+            /** Capacity */
+            capacity: number | null;
+            /** Spots Left */
+            spots_left: number | null;
             /** Register Url */
             register_url: string | null;
             /** Ask */
@@ -1030,45 +1268,17 @@ export interface components {
             /** Count */
             count: number;
         };
-        /** SpaceIn */
-        SpaceIn: {
-            /** Name */
-            name: string;
-            /** Size Sqm */
-            size_sqm?: string | null;
-            /** Rate Php Per Hour */
-            rate_php_per_hour?: string | null;
-            /** Capacity Pax */
-            capacity_pax?: string | null;
-            /**
-             * Capacity Is Max
-             * @default false
-             */
-            capacity_is_max: boolean;
-        };
-        /** SpaceOption */
+        /**
+         * SpaceOption
+         * @description One room. `space_ids` are all its uses; `id` is the one new bookings are saved under.
+         */
         SpaceOption: {
             /** Id */
             id: string;
             /** Name */
             name: string;
-        };
-        /** SpaceOut */
-        SpaceOut: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Label */
-            label: string | null;
-            /** Size Sqm */
-            size_sqm: number | null;
-            /** Rate Php Per Hour */
-            rate_php_per_hour: number | null;
-            /** Capacity Pax */
-            capacity_pax: number | null;
-            /** Capacity Is Max */
-            capacity_is_max: boolean;
+            /** Space Ids */
+            space_ids: string[];
         };
         /** StatusIn */
         StatusIn: {
@@ -1080,7 +1290,7 @@ export interface components {
             /** Sections */
             sections: components["schemas"]["FactSection"][];
             /** Venues */
-            venues: components["schemas"]["VenueOut"][];
+            venues: components["schemas"]["VenueDetailsOut"][];
         };
         /** SummaryOut */
         SummaryOut: {
@@ -1088,6 +1298,8 @@ export interface components {
             new_leads: number;
             /** Upcoming Bookings */
             upcoming_bookings: number;
+            /** Class Bookings */
+            class_bookings: number;
             /** Upcoming Classes */
             upcoming_classes: number;
             /** Unanswered Faqs */
@@ -1156,6 +1368,31 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VenueDetailsOut */
+        VenueDetailsOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string | null;
+            /** Open Time */
+            open_time: string | null;
+            /** Close Time */
+            close_time: string | null;
+            /** Days */
+            days: string | null;
+            /** Min Booking Hours */
+            min_booking_hours: number | null;
+            /** Min Notice Hours */
+            min_notice_hours: number | null;
+            /** Booking Url */
+            booking_url: string | null;
+            /** Unknown */
+            unknown: string[];
+            /** Rooms */
+            rooms: components["schemas"]["RoomOut"][];
+        };
         /** VenueIn */
         VenueIn: {
             /** Address */
@@ -1195,8 +1432,6 @@ export interface components {
             booking_url: string | null;
             /** Unknown */
             unknown: string[];
-            /** Spaces */
-            spaces: components["schemas"]["SpaceOut"][];
         };
         /** WaitingFaq */
         WaitingFaq: {
@@ -1310,6 +1545,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FaqsOut"];
+                };
+            };
+        };
+    };
+    book_class_api_v1_public_classes__class_id__bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassBookingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1821,6 +2091,205 @@ export interface operations {
             };
         };
     };
+    list_coaches_api_v1_owner_coaches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachOut"][];
+                };
+            };
+        };
+    };
+    add_coach_api_v1_owner_coaches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_coach_api_v1_owner_coaches__coach_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                coach_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_coach_api_v1_owner_coaches__coach_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                coach_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_class_bookings_api_v1_owner_class_bookings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerClassBookingOut"][];
+                };
+            };
+        };
+    };
+    add_class_booking_api_v1_owner_class_bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerClassBookingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnerClassBookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_class_booking_api_v1_owner_class_bookings__booking_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     schedule_api_v1_owner_bookings_get: {
         parameters: {
             query?: never;
@@ -2026,18 +2495,18 @@ export interface operations {
             };
         };
     };
-    save_space_api_v1_owner_studio_spaces__space_id__put: {
+    save_room_api_v1_owner_studio_rooms__room_id__put: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                space_id: string;
+                room_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SpaceIn"];
+                "application/json": components["schemas"]["RoomIn"];
             };
         };
         responses: {
@@ -2047,7 +2516,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SpaceOut"];
+                    "application/json": components["schemas"]["RoomOut"];
                 };
             };
             /** @description Validation Error */

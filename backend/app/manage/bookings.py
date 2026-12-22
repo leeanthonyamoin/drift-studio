@@ -30,8 +30,17 @@ def _hhmm(t: time) -> str:
     return t.strftime("%H:%M")
 
 
+def _same_room(db: Session, space_id: str) -> list[str]:
+    """One room is stored once per use (rehearsals, workshops...), each with its own rate.
+    They are the same floor, so a booking for any use takes the whole room."""
+    space = db.get(Space, space_id)
+    if space is None:
+        return [space_id]
+    return list(db.scalars(select(Space.id).where(Space.venue_id == space.venue_id, Space.name == space.name)))
+
+
 def overlapping(db: Session, space_id: str, on: date, start: time, end: time, ignore_id: int | None = None) -> list[Booking]:
-    rows = db.scalars(select(Booking).where(Booking.space_id == space_id, Booking.booking_date == on)).all()
+    rows = db.scalars(select(Booking).where(Booking.space_id.in_(_same_room(db, space_id)), Booking.booking_date == on)).all()
     return [
         b for b in rows
         if b.id != ignore_id and b.start_time < _hhmm(end) and _hhmm(start) < b.end_time
@@ -90,7 +99,7 @@ def booked_times(db: Session, on: date, space_id: str | None = None) -> list[dic
     """What the assistant may say: which Space is taken when. Never who booked it."""
     q = select(Booking).where(Booking.booking_date == on).order_by(Booking.start_time)
     if space_id:
-        q = q.where(Booking.space_id == space_id)
+        q = q.where(Booking.space_id.in_(_same_room(db, space_id)))
     names = {s.id: s.name for s in db.scalars(select(Space))}
     return [{"space_id": b.space_id, "space": names.get(b.space_id, b.space_id), "from": b.start_time, "to": b.end_time} for b in db.scalars(q)]
 
