@@ -49,7 +49,8 @@ h1, h2, h3 { margin: 0; font-family: var(--display); text-transform: uppercase; 
 .skip:focus { top: 12px; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 
-/* Top bar (unchanged look): black like the studio sign, owner login upper right */
+/* Top bar: black like the studio sign, owner login upper right. On the home page it lies
+   over the hero photo, clear until the page scrolls (see SiteLayout). */
 .topbar {
   position: sticky;
   top: 0;
@@ -62,7 +63,13 @@ h1, h2, h3 { margin: 0; font-family: var(--display); text-transform: uppercase; 
   background: rgba(10, 10, 9, .94);
   backdrop-filter: blur(8px);
   color: #f4f4f2;
+  transition: background-color .3s var(--ease);
 }
+.topbar.over-hero { position: fixed; left: 0; right: 0; }
+.topbar.is-clear { background: transparent; backdrop-filter: none; }
+.topbar.is-clear .nav a { color: #f4f4f2; }
+.topbar.is-clear .login { border-color: rgba(255, 255, 255, .45); }
+.topbar.is-clear .login:hover { border-color: var(--orange); }
 .brand { display: flex; align-items: center; min-height: 44px; }
 .brand img { display: block; height: 28px; width: auto; }
 .nav { display: flex; justify-content: center; gap: 4px clamp(8px, 2vw, 24px); overflow-x: auto; scrollbar-width: none; }
@@ -149,13 +156,13 @@ main.home { max-width: none; padding: 0; }
   position: relative;
   display: grid;
   place-items: center;
-  min-height: calc(100svh - 64px);
+  min-height: 100svh;
   overflow: hidden;
   background: #121211;
   isolation: isolate;
 }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 58%; z-index: -2; transform: scale(1.04); animation: hero-settle 1.8s var(--ease) both; }
-.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(10, 10, 9, .35), rgba(10, 10, 9, .72)); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(10, 10, 9, .55), transparent 180px), radial-gradient(ellipse 70% 60% at 50% 50%, rgba(10, 10, 9, .35), rgba(10, 10, 9, .72)); }
 .hero-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(36px, 6vh, 56px); padding: 64px 20px 96px; text-align: center; }
 .hero-logo { margin: 0; animation: hero-rise 1s var(--ease) both; }
 .hero-logo img { display: block; width: min(620px, 80vw); height: auto; filter: drop-shadow(0 6px 28px rgba(0, 0, 0, .35)); }

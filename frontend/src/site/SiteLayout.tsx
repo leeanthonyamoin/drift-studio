@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 
+import { useScrolled } from "../lib/useScrolled";
 import { startWidget } from "../widget/boot";
 import { Icon } from "./Icon";
 import { PAGE, PAGES } from "./pages";
@@ -45,6 +46,12 @@ export function LoadError({ message }: { message: string }) {
 }
 
 export function SiteLayout() {
+  // Over the home page's photo the header starts clear and turns solid on scroll.
+  // The other pages have a light background, where its white text needs the solid bar.
+  const overHero = useLocation().pathname === "/";
+  const scrolled = useScrolled();
+  const headerClass = ["topbar", overHero && "over-hero", overHero && !scrolled && "is-clear"].filter(Boolean).join(" ");
+
   // The chat bubble belongs to the public pages; owner screens hide it.
   useEffect(() => {
     const widget = startWidget("", window.location.origin);
@@ -60,7 +67,7 @@ export function SiteLayout() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="topbar">
+      <header className={headerClass}>
         <Link className="brand" to="/" aria-label="Drift Studio home">
           <img src="/brand/drift-mark-light.png" alt="" width={40} height={31} />
         </Link>
