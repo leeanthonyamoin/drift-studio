@@ -1,0 +1,7 @@
+/* Glue between site.css (written for server-rendered pages) and the React app. */
+
+/* React mounts in #root; let the page layout (body is a flex column) see straight through it. */
+#root { display: contents; }
+
+/* Week tabs are buttons now, not links. */
+.week { font: inherit; color: inherit; border: 0; cursor: pointer; text-align: left; }

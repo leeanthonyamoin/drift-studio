@@ -1,0 +1,70 @@
+/* Owner screens: plain, dense and quick to scan. Everything is scoped to .owner-app so the
+   public site's styles (site.css) and these never touch each other. */
+.owner-app {
+  --o-ink: #1b1b1b; --o-muted: #6b6b68; --o-line: #e2e2df; --o-bg: #f3f3f1; --o-accent: #ff6a00;
+  flex: 1; min-height: 100dvh; background: var(--o-bg); color: var(--o-ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.owner-app * { box-sizing: border-box; }
+.owner-app h1, .owner-app h2, .owner-app h3 { font-family: inherit; text-transform: none; letter-spacing: normal; }
+.owner-app p { margin: 0 0 8px; }
+.owner-app a { color: #b84a00; }
+.owner-app header.o-top { background: #fff; border-bottom: 3px solid var(--o-accent); padding: 10px 20px; display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; }
+.owner-app header.o-top .o-brand { margin-right: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--o-muted); font-weight: 700; }
+.owner-app header.o-top .o-brand img { height: 30px; width: auto; display: block; }
+.owner-app header.o-top nav { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; }
+.owner-app header.o-top nav a { color: var(--o-ink); text-decoration: none; font-weight: 600; padding: 4px 0; border-bottom: 2px solid transparent; }
+.owner-app header.o-top nav a:hover { color: #b84a00; }
+.owner-app header.o-top nav a.active { color: #b84a00; border-bottom-color: var(--o-accent); }
+.owner-app main.o-main { padding: 20px; max-width: 1200px; margin: 0 auto; flex: none; }
+.owner-app h1 { font-size: 20px; margin: 4px 0 6px; }
+.owner-app h2 { font-size: 16px; margin: 28px 0 10px; }
+.owner-app .card { background: #fff; border: 1px solid var(--o-line); border-radius: 8px; overflow-x: auto; }
+.owner-app .card + .card { margin-top: 10px; }
+.owner-app .pad { padding: 14px 16px; }
+.owner-app .pad > h2:first-child { margin-top: 0; }
+.owner-app table { border-collapse: collapse; width: 100%; }
+.owner-app th, .owner-app td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--o-line); vertical-align: top; }
+.owner-app th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--o-muted); background: #fafafa; }
+.owner-app tr:last-child td { border-bottom: 0; }
+.owner-app .muted { color: var(--o-muted); }
+.owner-app .nowrap { white-space: nowrap; }
+.owner-app .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; background: #eef0f2; }
+.owner-app .pill.handoff { background: #fdecea; color: #8a1c11; }
+.owner-app .pill.rental_inquiry, .owner-app .pill.on { background: #fff1e6; color: #a34400; }
+.owner-app .pill.booked { background: #e8f3ef; color: #1f5143; }
+.owner-app button, .owner-app select, .owner-app input, .owner-app textarea { font: inherit; color: inherit; }
+.owner-app button, .owner-app select { padding: 4px 10px; border: 1px solid var(--o-line); border-radius: 6px; background: #fff; cursor: pointer; }
+.owner-app button:disabled { opacity: .6; cursor: default; }
+.owner-app button.primary { background: var(--o-accent); border-color: var(--o-accent); color: #fff; font-weight: 600; }
+.owner-app button.danger { color: #8a1c11; }
+.owner-app button.linkish { border: 0; background: none; padding: 4px 0; color: var(--o-ink); font-weight: 600; }
+.owner-app input, .owner-app textarea { padding: 6px 8px; border: 1px solid #d6d6d2; border-radius: 6px; background: #fff; width: 100%; }
+.owner-app input[type="checkbox"] { width: auto; }
+.owner-app textarea { min-height: 60px; resize: vertical; }
+.owner-app textarea.json { font: 12px/1.4 ui-monospace, Consolas, monospace; min-height: 110px; }
+.owner-app input:focus, .owner-app textarea:focus, .owner-app select:focus { outline: 2px solid var(--o-accent); outline-offset: -1px; }
+.owner-app label { display: block; font-size: 12px; color: var(--o-muted); margin-bottom: 3px; }
+.owner-app label.check { display: flex; gap: 6px; align-items: center; }
+.owner-app .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; }
+.owner-app .grid.wide { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.owner-app .span-2 { grid-column: span 2; }
+.owner-app .actions { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+.owner-app pre { white-space: pre-wrap; word-break: break-word; margin: 0; font: 12px/1.4 ui-monospace, Consolas, monospace; }
+.owner-app code { font: 12px ui-monospace, Consolas, monospace; }
+.owner-app .note { background: #fff8e6; border: 1px solid #f3dfa2; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; }
+.owner-app .flash { padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; gap: 12px; }
+.owner-app .flash.ok { background: #e8f3ef; border: 1px solid #b9dccd; color: #1f5143; }
+.owner-app .flash.error { background: #fdecea; border: 1px solid #f3c3bc; color: #8a1c11; }
+.owner-app .flash button { border: 0; background: none; padding: 0 4px; color: inherit; }
+.owner-app .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin: 12px 0 4px; }
+.owner-app .stat { background: #fff; border: 1px solid var(--o-line); border-radius: 8px; padding: 12px 14px; }
+.owner-app .stat strong { display: block; font-size: 24px; line-height: 1.1; }
+.owner-app .stat span { color: var(--o-muted); font-size: 12px; }
+
+/* Login */
+.owner-app.is-login { display: grid; place-items: center; padding: 24px; }
+.owner-app .login-card { width: min(380px, 100%); background: #fff; border: 1px solid var(--o-line); border-top: 3px solid var(--o-accent); border-radius: 8px; padding: 24px; }
+.owner-app .login-card img { height: 36px; width: auto; display: block; margin-bottom: 16px; }
+.owner-app .login-card .field { margin-bottom: 12px; }
+.owner-app .login-card button.primary { width: 100%; padding: 8px 10px; }
