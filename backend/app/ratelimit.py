@@ -2,6 +2,7 @@
 
 import hashlib
 import secrets
+import threading
 from datetime import timedelta
 
 from fastapi import Request
@@ -18,11 +19,13 @@ class RateLimiter:
     def __init__(self, per_minute: int, per_day: int, name: str = ""):
         self.limits = ((timedelta(minutes=1), per_minute), (timedelta(days=1), per_day))
         self.name = name
+        # Count and add as one step, or requests at the same moment all pass. Enough for one server process.
+        self._lock = threading.Lock()
 
     def allow(self, key: str) -> bool:
-        now = utcnow()
         hashed = hash_ip(f"{self.name}:{key}", get_settings().ip_hash_salt)
-        with session_factory()() as db:
+        with self._lock, session_factory()() as db:
+            now = utcnow()
             db.execute(delete(RateHit).where(RateHit.at < now - timedelta(days=1)))
             times = db.scalars(select(RateHit.at).where(RateHit.key == hashed)).all()
             ok = all(sum(now - t <= window for t in times) < limit for window, limit in self.limits)

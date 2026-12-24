@@ -1,11 +1,19 @@
 """Settings that matter when the backend runs behind the Cloudflare Worker with a hosted database."""
 
+import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 from starlette.requests import Request
 
+from app import db as app_db
+from app import ratelimit
 from app.config import Settings, get_settings
 from app.main import create_app
+from app.models import utcnow
 from app.ratelimit import RateLimiter, client_ip
 
 
@@ -74,3 +82,30 @@ def test_limits_survive_a_restart_and_are_kept_apart(engine):
     assert RateLimiter(1, 10, "login").allow("1.2.3.4")
     assert not RateLimiter(1, 10, "login").allow("1.2.3.4")  # a new limiter, as after a restart
     assert RateLimiter(1, 10, "chat").allow("1.2.3.4")
+
+
+def test_requests_at_the_same_moment_are_counted_one_by_one(tmp_path, monkeypatch):
+    # SQLite queues writers, which hides the gap Postgres has, so watch for checks that overlap.
+    eng = create_engine(f"sqlite:///{tmp_path / 'limits.db'}")  # a file, so each thread has its own connection
+    app_db.configure(eng)
+    app_db.init_db()
+    limiter, together = RateLimiter(3, 100, "login"), Barrier(8)
+    inside, overlaps = [], []
+
+    def slow_clock():
+        inside.append(1)
+        time.sleep(0.02)
+        overlaps.append(len(inside))
+        inside.pop()
+        return utcnow()
+
+    monkeypatch.setattr(ratelimit, "utcnow", slow_clock)
+
+    def attempt(_: int) -> bool:
+        together.wait()
+        return limiter.allow("1.2.3.4")
+
+    with ThreadPoolExecutor(8) as pool:
+        assert sum(pool.map(attempt, range(8))) == 3
+    assert max(overlaps) == 1
+    eng.dispose()
