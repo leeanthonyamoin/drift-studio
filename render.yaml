@@ -12,7 +12,7 @@ services:
       # Asked for once, when the Blueprint is created.
       - key: DATABASE_URL # Neon's connection string
         sync: false
-      - key: ADMIN_PASSWORD # empty = owner screens off
+      - key: ADMIN_PASSWORD # makes the owner login on the first start; empty = owner screens off
         sync: false
       - key: OWNER_ALLOWED_ORIGINS # the site's address, e.g. https://drift-studio.<you>.workers.dev
         sync: false

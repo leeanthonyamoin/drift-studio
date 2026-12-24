@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app import auth
 from app import db as app_db
 from app.chat.assistant_client import AppendedMessage, AssistantError, TurnResult
 from app.config import get_settings
@@ -106,7 +107,8 @@ def client(db, monkeypatch) -> TestClient:
     from app.db import get_db
     from app.main import create_app
 
-    monkeypatch.setattr(get_settings(), "admin_password", PASSWORD)
+    monkeypatch.setattr(auth, "SCRYPT_N", 2)  # fast hashes
+    auth.set_account(db, "admin", PASSWORD)
     for module in (public, public_bookings, announcements, bookings, class_bookings, classes, coaches, data):
         monkeypatch.setattr(module, "studio_now", lambda: NOW)
     # Fresh limits per test: the limiters live for the whole process.

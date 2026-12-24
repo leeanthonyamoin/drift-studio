@@ -1,4 +1,4 @@
-"""Owner sign-in: check the password from .env and keep server-side sessions.
+"""Owner sign-in: the account and its sessions, both kept in the database.
 
 No HTTP here; app/api/auth.py sets and clears the cookie.
 """
@@ -7,23 +7,59 @@ import hashlib
 import secrets
 from datetime import timedelta
 
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.models import OwnerSession, utcnow
+from app.models import OwnerAccount, OwnerSession, utcnow
+
+# scrypt settings, about 16 MB per check. They are stored in each hash, so old hashes survive a change here.
+SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**14, 8, 5
 
 
 def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def check_password(settings: Settings, username: str, password: str) -> bool:
-    if not settings.admin_password:
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    key = hashlib.scrypt(password.encode(), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P)
+    return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${salt.hex()}${key.hex()}"
+
+
+def _matches(password: str, stored: str) -> bool:
+    _, n, r, p, salt, key = stored.split("$")
+    found = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p))
+    return secrets.compare_digest(found, bytes.fromhex(key))
+
+
+def account(db: Session) -> OwnerAccount | None:
+    return db.scalars(select(OwnerAccount).limit(1)).first()
+
+
+def set_account(db: Session, username: str, password: str) -> None:
+    """Replace the owner's login. Everyone who was logged in has to log in again."""
+    db.execute(delete(OwnerAccount))
+    db.execute(delete(OwnerSession))
+    db.add(OwnerAccount(username=username, password_hash=hash_password(password)))
+    db.commit()
+
+
+def create_first_account(db: Session, settings: Settings) -> bool:
+    """Make the account from ADMIN_USERNAME / ADMIN_PASSWORD, unless the database already has one."""
+    if not settings.admin_password or account(db) is not None:
         return False
-    ok_user = secrets.compare_digest(username.encode(), settings.admin_username.encode())
-    ok_pass = secrets.compare_digest(password.encode(), settings.admin_password.encode())
-    return ok_user and ok_pass
+    set_account(db, settings.admin_username, settings.admin_password)
+    return True
+
+
+def check_password(db: Session, username: str, password: str) -> bool:
+    row = account(db)
+    if row is None:
+        return False
+    # Always check the password too, so a wrong username takes as long as a wrong password.
+    ok_pass = _matches(password, row.password_hash)
+    return secrets.compare_digest(username.encode(), row.username.encode()) and ok_pass
 
 
 def start_session(db: Session, settings: Settings, username: str) -> str:

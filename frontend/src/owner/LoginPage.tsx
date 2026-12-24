@@ -19,7 +19,7 @@ export function LoginPage() {
       .me()
       .then(() => setLoggedIn(true))
       .catch((err: unknown) => {
-        if (err instanceof ApiError && err.status === 404) setError("Owner login is switched off on this server (no ADMIN_PASSWORD).");
+        if (err instanceof ApiError && err.status === 404) setError("Owner login is switched off on this server (no owner account yet).");
         else if (err instanceof ApiError && err.status !== 401) setError(err.message);
       });
   }, []);

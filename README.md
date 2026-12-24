@@ -38,7 +38,7 @@ copy frontend\.env.example frontend\.env
 
 - In `assistant\.env`, fill in `OPENAI_API_KEY` and `OPENAI_MODEL`.
 - Put the same long random `ASSISTANT_SERVICE_TOKEN` in `assistant\.env` and `backend\.env`.
-- In `backend\.env`, set `ADMIN_PASSWORD` to use the owner screens, and change `POSTGRES_PASSWORD` and `IP_HASH_SALT`.
+- In `backend\.env`, set `ADMIN_PASSWORD` for the owner screens (it makes the login on the first start; [changing it later](backend/README.md#owner-login) is a command), and change `POSTGRES_PASSWORD` and `IP_HASH_SALT`.
 
 ## Run it with Docker
 
@@ -64,7 +64,7 @@ Each service runs on its own, with the backend on SQLite. Start the [assistant](
 
 ## Deploy
 
-The site, backend and database can run on free plans at Cloudflare, Render and Neon, with the chat off. See [the deploy guide](docs/deploy.md).
+The site, backend and database can run on free plans at Cloudflare, Render and Neon, with the chat as an optional extra. See [the deploy guide](docs/deploy.md).
 
 ## Tests
 

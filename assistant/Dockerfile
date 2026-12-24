@@ -15,7 +15,8 @@ USER appuser
 
 EXPOSE 8001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz')" || exit 1
+  CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8001') + '/healthz')" || exit 1
 
-# Stateless: no database, no seed. Only the backend should be able to reach this port.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
+# Stateless: no database, no seed. Every turn needs the backend's service token.
+# Hosts such as Render say which port to use in PORT.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8001}"]

@@ -1,6 +1,6 @@
 # Deploy for free
 
-The site runs on Cloudflare Workers, the backend on Render and the database on Neon, all on free plans. The AI chat is off, because it needs the assistant service.
+The site runs on Cloudflare Workers, the backend on Render and the database on Neon, all on free plans. The AI chat is off until you [turn it on](#turn-the-chat-on-optional).
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ Push the repo to GitHub first. Then make up one long random string for `PROXY_TO
 | Setting | Value |
 |---|---|
 | `DATABASE_URL` | Neon's connection string, as copied |
-| `ADMIN_PASSWORD` | A strong password for the owner screens (empty switches them off) |
+| `ADMIN_PASSWORD` | A strong password for the owner screens. It makes the login `admin` on the first start (empty leaves the owner screens off) |
 | `OWNER_ALLOWED_ORIGINS` | `https://example.com` for now; step 4 changes it |
 | `PROXY_TOKEN` | Your random string |
 
@@ -59,8 +59,40 @@ In Render, set `OWNER_ALLOWED_ORIGINS` to the site's address, such as `https://d
 - You can book a class, and its spots go down.
 - You can log in at `/owner_login` and delete that test booking.
 
+## Turn the chat on (optional)
+
+The chat needs the assistant running as a second Render service. OpenAI charges for every reply.
+
+1. In Render, choose **New > Blueprint**, pick this repo again and set **Blueprint Path** to `assistant/render.yaml`.
+2. Fill in `OPENAI_API_KEY`, `OPENAI_MODEL` and `OPENAI_REASONING_EFFORT` (`none` for `gpt-6-luna`).
+3. When it's live, open the new service's **Environment** page and copy `ASSISTANT_SERVICE_TOKEN`, which Render made.
+4. On the **backend** service, add:
+
+| Setting | Value |
+|---|---|
+| `ASSISTANT_URL` | `https://<your-assistant>.onrender.com` |
+| `ASSISTANT_SERVICE_TOKEN` | The value you copied |
+
+5. In Cloudflare, add `VITE_CHAT_ENABLED` = `true` to the Worker's **build** variables and deploy again.
+
+To turn the chat off, set `VITE_CHAT_ENABLED` to `false` and deploy again. This hides it from the site. To stop OpenAI charges for certain, also suspend the assistant service in Render.
+
+The assistant sleeps too, so the first message after a quiet spell can fail while it wakes. Free Render services share 750 hours a month.
+
+## Change the owner login
+
+The login lives in the database, with the password hashed. `ADMIN_PASSWORD` only makes the first one, so changing it later does nothing, and you can delete it from Render once you've logged in.
+
+To change the password, run this in `backend` on your computer:
+
+```powershell
+$env:DATABASE_URL = "<Neon's connection string>"
+.venv\Scripts\python -m scripts.set_password
+```
+
+It asks for the new password and logs out every open session. Close that terminal afterwards, so later commands don't reach the live database.
+
 ## Good to know
 
 - **It sleeps.** After 15 idle minutes, the next visit waits about a minute for data. The site shows a notice while it waits.
 - **The sample classes end on June 20, 2027.** Add classes on the owner screens, or make a new schedule with `python -m scripts.make_demo_catalog --weeks 26` in `backend`. An existing database keeps its old classes until you run `python -m scripts.seed --force` against it, which also replaces the owner's edits to studio details, FAQs and classes.
-- **Turning the chat on** takes three steps: run `assistant` as a second Render service, set `ASSISTANT_URL` and `ASSISTANT_SERVICE_TOKEN` on the backend, and set `VITE_CHAT_ENABLED=true` in Cloudflare's **build** variables. OpenAI charges for use, and the first message after idle can fail while both services wake.

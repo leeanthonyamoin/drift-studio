@@ -21,7 +21,8 @@ class Settings(BaseSettings):
     assistant_timeout_seconds: float = 60
     max_tool_rounds: int = 6
 
-    # Owner login. Empty password = every owner route is switched off (404).
+    # The first owner login: copied into the database (password hashed) when it has none, then ignored.
+    # Change it later with scripts/set_password.py. No account = every owner route is switched off (404).
     admin_username: str = "admin"
     admin_password: str = ""
     owner_session_hours: float = 12

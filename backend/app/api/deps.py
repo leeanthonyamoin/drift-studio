@@ -35,14 +35,14 @@ def check_origin(request: Request) -> None:
     raise HTTPException(403, "Cross-site request blocked.")
 
 
-def owner_login_enabled() -> None:
-    """No ADMIN_PASSWORD in .env switches every owner route off."""
-    if not get_settings().admin_password:
+def owner_login_enabled(db: Session) -> None:
+    """With no owner account in the database, every owner route is switched off."""
+    if auth.account(db) is None:
         raise HTTPException(404, "Owner login is switched off.")
 
 
 def require_owner(request: Request, db: Session = Depends(get_db)) -> OwnerSession:
-    owner_login_enabled()
+    owner_login_enabled(db)
     session = auth.session_for(db, request.cookies.get(SESSION_COOKIE))
     if session is None:
         raise HTTPException(401, "Please log in.")

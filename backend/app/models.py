@@ -268,6 +268,15 @@ class Booking(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class OwnerAccount(Base):
+    """The owner's login. There is one, and only a salted hash of its password is stored."""
+
+    __tablename__ = "owner_accounts"
+    username: Mapped[str] = mapped_column(String(100), primary_key=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class OwnerSession(Base):
     """One signed-in owner browser. The cookie holds a random token; only its hash is stored."""
 

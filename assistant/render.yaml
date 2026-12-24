@@ -1,0 +1,21 @@
+# The chat assistant on Render's free plan. Optional: only needed when the chat is on.
+# It is a Blueprint of its own, so the site can run without it. Step by step: docs/deploy.md
+services:
+  - type: web
+    name: drift-studio-assistant
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: assistant
+    healthCheckPath: /healthz
+    envVars:
+      # Asked for once, when the Blueprint is created.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: OPENAI_REASONING_EFFORT # "none" for gpt-6-luna
+        sync: false
+      # Made by Render. Copy it to the backend: without it every turn is refused.
+      - key: ASSISTANT_SERVICE_TOKEN
+        generateValue: true

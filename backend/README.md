@@ -28,7 +28,14 @@ Owner input that can't be saved comes back as `422` with a `detail` message writ
 
 ### Owner login
 
-`POST /auth/login` checks `ADMIN_USERNAME` / `ADMIN_PASSWORD` from `.env` and sets an HttpOnly, SameSite=Lax cookie (`drift_owner`, path `/api`). Sessions are stored server-side, so logging out really ends them. Every owner change must come from the same host (or an origin in `OWNER_ALLOWED_ORIGINS`), and login attempts are rate limited. With no `ADMIN_PASSWORD`, every owner route answers 404.
+`POST /auth/login` checks the owner account in the database and sets an HttpOnly, SameSite=Lax cookie (`drift_owner`, path `/api`). Sessions are stored server-side, so logging out really ends them. Every owner change must come from the same host (or an origin in `OWNER_ALLOWED_ORIGINS`), and login attempts are rate limited. With no account, every owner route answers 404.
+
+The account is made on the first start from `ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`, with the password stored as a salted scrypt hash. After that those two settings are ignored. To change the login, which also ends every open session:
+
+```powershell
+.venv\Scripts\python -m scripts.set_password
+docker compose --env-file backend/.env exec backend python -m scripts.set_password   # with Docker, from the repo's root
+```
 
 In development the frontend reaches `/api` through Vite's proxy, so the cookie stays same-site.
 
@@ -70,7 +77,7 @@ The database is the source of truth. `data/studio.json` (facts) and `data/produc
 | `app/chat/` | The conversation loop, the assistant client and tool execution |
 | `app/facts/` | Fact queries the tools and public pages share, and seeding |
 | `app/public_views.py` | What the public pages show |
-| `app/auth.py` | Password check and owner sessions |
+| `app/auth.py` | The owner account and sessions |
 | `app/sync/` | Optional class sync from a Shopify `products.json` catalog |
 
 ## Run it locally
@@ -84,7 +91,7 @@ copy .env.example .env
 .venv\Scripts\python -m scripts.dev_sqlite
 ```
 
-Then open http://127.0.0.1:8000/api/docs. Set `ADMIN_PASSWORD` in `.env` to use the owner routes. Chat needs the assistant running on port 8001 with the same `ASSISTANT_SERVICE_TOKEN`.
+Then open http://127.0.0.1:8000/api/docs. Set `ADMIN_PASSWORD` in `.env` before the first start to use the owner routes. Chat needs the assistant running on port 8001 with the same `ASSISTANT_SERVICE_TOKEN`.
 
 To run it with Postgres and the assistant in Docker, see the [main README](../README.md#run-it-with-docker).
 

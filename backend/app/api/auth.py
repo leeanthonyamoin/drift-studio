@@ -25,12 +25,12 @@ class OwnerOut(BaseModel):
 
 @router.post("/login", response_model=OwnerOut)
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> OwnerOut:
-    owner_login_enabled()
+    owner_login_enabled(db)
     check_origin(request)
     settings = get_settings()
     if not login_limiter.allow(client_ip(request, settings)):
         raise HTTPException(429, "Too many login attempts. Please wait a minute.")
-    if not auth.check_password(settings, body.username, body.password):
+    if not auth.check_password(db, body.username, body.password):
         raise HTTPException(401, "Wrong username or password.")
     token = auth.start_session(db, settings, body.username)
     response.set_cookie(

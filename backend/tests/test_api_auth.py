@@ -1,7 +1,12 @@
 """Owner login: cookie session, logout, cross-site protection and the switch-off."""
 
+import pytest
+from sqlalchemy import delete, select
+
+from app import auth
 from app.api import auth as auth_api
-from app.config import get_settings
+from app.config import Settings, get_settings
+from app.models import OwnerAccount
 from app.ratelimit import RateLimiter
 from tests.conftest import PASSWORD, SAME_SITE
 
@@ -43,8 +48,47 @@ def test_listed_frontend_origin_may_log_in(client, monkeypatch):
     assert login(client, headers={"origin": "http://localhost:5173"}).status_code == 200
 
 
-def test_no_password_in_env_switches_owner_login_off(client, monkeypatch):
-    monkeypatch.setattr(get_settings(), "admin_password", "")
+def test_wrong_username_is_refused(client):
+    res = client.post(LOGIN, json={"username": "someone", "password": PASSWORD}, headers=SAME_SITE)
+    assert res.status_code == 401
+
+
+def test_only_a_hash_of_the_password_is_stored(client, db):
+    row = db.scalars(select(OwnerAccount)).one()
+    assert PASSWORD not in row.password_hash
+    assert auth.hash_password(PASSWORD) != row.password_hash  # salted
+
+
+def test_env_password_makes_the_first_account_only(db):
+    assert not auth.create_first_account(db, Settings(_env_file=None, admin_password=""))
+    assert auth.create_first_account(db, Settings(_env_file=None, admin_username="lee", admin_password="first-pass"))
+    assert not auth.create_first_account(db, Settings(_env_file=None, admin_username="lee", admin_password="other-pass"))
+    assert auth.check_password(db, "lee", "first-pass") and not auth.check_password(db, "lee", "other-pass")
+
+
+def test_changing_the_password_ends_open_sessions(owner, db):
+    auth.set_account(db, "admin", "a-new-password")
+    assert owner.get("/api/v1/auth/me").status_code == 401
+    assert login(owner).status_code == 401
+    assert login(owner, "a-new-password").status_code == 200
+
+
+def test_set_password_script_keeps_the_username(client, db, monkeypatch):
+    from scripts import set_password
+
+    monkeypatch.setattr("sys.argv", ["set_password"])
+    monkeypatch.setattr(set_password.getpass, "getpass", lambda prompt: "short")
+    with pytest.raises(SystemExit):
+        set_password.main()
+    assert login(client).status_code == 200
+    monkeypatch.setattr(set_password.getpass, "getpass", lambda prompt: "from-the-script")
+    set_password.main()
+    assert login(client, "from-the-script").json() == {"username": "admin"}
+
+
+def test_no_account_switches_owner_login_off(client, db):
+    db.execute(delete(OwnerAccount))
+    db.commit()
     assert login(client).status_code == 404
     assert client.get("/api/v1/owner/summary").status_code == 404
 

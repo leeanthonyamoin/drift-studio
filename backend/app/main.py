@@ -6,9 +6,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app import auth
 from app.api import router as api_router
 from app.config import get_settings
-from app.db import init_db
+from app.db import init_db, session_factory
 from app.manage.errors import InvalidInput
 from app.sync.shopify import SyncScheduler
 
@@ -19,6 +20,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     init_db()
+    with session_factory()() as db:
+        if auth.create_first_account(db, settings):
+            logging.getLogger(__name__).info("Owner account created from ADMIN_USERNAME and ADMIN_PASSWORD.")
     scheduler = None
     if settings.sync_enabled and settings.shopify_store_url:
         scheduler = SyncScheduler(settings.sync_interval_hours)
