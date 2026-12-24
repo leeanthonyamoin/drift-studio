@@ -1,7 +1,7 @@
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,7 +11,7 @@ def _origins(value: str) -> list[str]:
 
 class Settings(BaseSettings):
     # str_strip_whitespace: a .env saved with Windows line endings leaves "\r" on every value.
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", str_strip_whitespace=True)
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", str_strip_whitespace=True, hide_input_in_errors=True)
 
     database_url: str = "postgresql+psycopg://studio:studio@localhost:5432/studio"
 
@@ -58,6 +58,30 @@ class Settings(BaseSettings):
     ip_hash_salt: str = "change-me"
 
     timezone: str = "Asia/Manila"
+
+    # The chat API. Off unless the assistant is running; the daily cap is for all visitors together.
+    chat_enabled: bool = False
+    chat_messages_per_day: int = 500
+
+    @model_validator(mode="after")
+    def _check_production(self) -> "Settings":
+        """COOKIE_SECURE=true means a real HTTPS deployment: refuse to start on unsafe defaults."""
+        if not self.cookie_secure:
+            return self
+        problems = []
+        if len(self.proxy_token) < 32 and not self.trust_proxy_headers:
+            problems.append("PROXY_TOKEN must be at least 32 characters")
+        if self.ip_hash_salt == "change-me":
+            problems.append("IP_HASH_SALT is still the default")
+        if "database_url" not in self.model_fields_set:
+            problems.append("DATABASE_URL is not set")
+        if self.admin_password and len(self.admin_password) < 12:
+            problems.append("ADMIN_PASSWORD must be at least 12 characters")
+        if self.chat_enabled and not self.assistant_service_token:
+            problems.append("ASSISTANT_SERVICE_TOKEN is not set")
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
 
     @field_validator("database_url")
     @classmethod

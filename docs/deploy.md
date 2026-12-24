@@ -28,9 +28,11 @@ Push the repo to GitHub first. Then make up one long random string for `PROXY_TO
 | Setting | Value |
 |---|---|
 | `DATABASE_URL` | Neon's connection string, as copied |
-| `ADMIN_PASSWORD` | A strong password for the owner screens. It makes the login `admin` on the first start (empty leaves the owner screens off) |
+| `ADMIN_PASSWORD` | A strong password (12+ characters) for the owner screens. It makes the login `admin` on the first start (empty leaves the owner screens off) |
 | `OWNER_ALLOWED_ORIGINS` | `https://example.com` for now; step 4 changes it |
-| `PROXY_TOKEN` | Your random string |
+| `PROXY_TOKEN` | Your random string (32+ characters) |
+
+The backend refuses to start if one of these is unsafe; its log says which.
 
 3. When it's live, open `https://<your-backend>.onrender.com/healthz`. It answers `{"status":"ok"}`.
 
@@ -72,10 +74,12 @@ The chat needs the assistant running as a second Render service. OpenAI charges 
 |---|---|
 | `ASSISTANT_URL` | `https://<your-assistant>.onrender.com` |
 | `ASSISTANT_SERVICE_TOKEN` | The value you copied |
+| `CHAT_ENABLED` | `true` |
+| `CHAT_MESSAGES_PER_DAY` | Optional: the most messages a day from all visitors together (500 if not set) |
 
 5. In Cloudflare, add `VITE_CHAT_ENABLED` = `true` to the Worker's **build** variables and deploy again.
 
-To turn the chat off, set `VITE_CHAT_ENABLED` to `false` and deploy again. This hides it from the site. To stop OpenAI charges for certain, also suspend the assistant service in Render.
+To turn the chat off, set `CHAT_ENABLED` to `false` on the backend, which stops new OpenAI charges, and `VITE_CHAT_ENABLED` to `false` in Cloudflare, which hides it from the site.
 
 The assistant sleeps too, so the first message after a quiet spell can fail while it wakes. Free Render services share 750 hours a month.
 

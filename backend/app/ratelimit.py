@@ -1,33 +1,35 @@
-"""Tiny in-memory sliding-window rate limiter (single process is enough for a demo)."""
+"""Sliding-window rate limits, counted in the database."""
 
 import hashlib
 import secrets
-import threading
-import time
-from collections import defaultdict, deque
+from datetime import timedelta
 
 from fastapi import Request
+from sqlalchemy import delete, select
 
-from app.config import Settings
+from app.config import Settings, get_settings
+from app.db import session_factory
+from app.models import RateHit, utcnow
 
 
 class RateLimiter:
-    def __init__(self, per_minute: int, per_day: int):
-        self.limits = ((60.0, per_minute), (86400.0, per_day))
-        self._hits: dict[str, deque[float]] = defaultdict(deque)
-        self._lock = threading.Lock()
+    """Sliding-window limits kept in the database, so a restart doesn't reset them."""
 
-    def allow(self, key: str, now: float | None = None) -> bool:
-        now = time.monotonic() if now is None else now
-        with self._lock:
-            hits = self._hits[key]
-            while hits and now - hits[0] > self.limits[-1][0]:
-                hits.popleft()
-            for window, limit in self.limits:
-                if sum(1 for t in hits if now - t <= window) >= limit:
-                    return False
-            hits.append(now)
-            return True
+    def __init__(self, per_minute: int, per_day: int, name: str = ""):
+        self.limits = ((timedelta(minutes=1), per_minute), (timedelta(days=1), per_day))
+        self.name = name
+
+    def allow(self, key: str) -> bool:
+        now = utcnow()
+        hashed = hash_ip(f"{self.name}:{key}", get_settings().ip_hash_salt)
+        with session_factory()() as db:
+            db.execute(delete(RateHit).where(RateHit.at < now - timedelta(days=1)))
+            times = db.scalars(select(RateHit.at).where(RateHit.key == hashed)).all()
+            ok = all(sum(now - t <= window for t in times) < limit for window, limit in self.limits)
+            if ok:
+                db.add(RateHit(key=hashed, at=now))
+            db.commit()
+        return ok
 
 
 def client_ip(request: Request, settings: Settings) -> str:
@@ -36,6 +38,8 @@ def client_ip(request: Request, settings: Settings) -> str:
         visitor = request.headers.get("x-visitor-ip")
         if visitor:
             return visitor.strip()
+    if settings.proxy_token:
+        return "direct"  # didn't come through the Worker, so its IP headers can't be believed: one shared limit
     if settings.trust_proxy_headers:
         for header in ("cf-connecting-ip", "x-forwarded-for"):
             value = request.headers.get(header)

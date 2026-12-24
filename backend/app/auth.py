@@ -5,6 +5,7 @@ No HTTP here; app/api/auth.py sets and clears the cookie.
 
 import hashlib
 import secrets
+import threading
 from datetime import timedelta
 
 from sqlalchemy import delete, select
@@ -15,6 +16,7 @@ from app.models import OwnerAccount, OwnerSession, utcnow
 
 # scrypt settings, about 16 MB per check. They are stored in each hash, so old hashes survive a change here.
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**14, 8, 5
+_checks = threading.BoundedSemaphore(4)  # at most 4 password checks (64 MB) at a time
 
 
 def _hash(token: str) -> str:
@@ -29,7 +31,8 @@ def hash_password(password: str) -> str:
 
 def _matches(password: str, stored: str) -> bool:
     _, n, r, p, salt, key = stored.split("$")
-    found = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p))
+    with _checks:
+        found = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p))
     return secrets.compare_digest(found, bytes.fromhex(key))
 
 
@@ -57,6 +60,7 @@ def check_password(db: Session, username: str, password: str) -> bool:
     row = account(db)
     if row is None:
         return False
+    db.commit()  # hand the connection back: password checks may have to queue
     # Always check the password too, so a wrong username takes as long as a wrong password.
     ok_pass = _matches(password, row.password_hash)
     return secrets.compare_digest(username.encode(), row.username.encode()) and ok_pass

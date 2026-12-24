@@ -287,6 +287,15 @@ class OwnerSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
+class RateHit(Base):
+    """One counted request, for rate limits. The key is a salted hash."""
+
+    __tablename__ = "rate_hits"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    key: Mapped[str] = mapped_column(String(64), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime, index=True)
+
+
 class Announcement(Base):
     """A short notice from the owner, shown on the home page and given to the assistant while active."""
 

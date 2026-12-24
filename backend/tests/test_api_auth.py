@@ -1,5 +1,7 @@
 """Owner login: cookie session, logout, cross-site protection and the switch-off."""
 
+import re
+
 import pytest
 from sqlalchemy import delete, select
 
@@ -98,6 +100,18 @@ def test_login_attempts_are_rate_limited(client, monkeypatch):
     login(client, "a")
     login(client, "b")
     assert login(client).status_code == 429
+
+
+def test_very_long_passwords_are_refused_unchecked(client):
+    assert login(client, "x" * 257).status_code == 422
+
+
+def test_every_owner_route_needs_a_session(client):
+    paths = client.get("/api/v1/openapi.json").json()["paths"]
+    routes = [(method, path) for path, methods in paths.items() if path.startswith("/api/v1/owner") for method in methods]
+    assert len(routes) > 30
+    for method, path in routes:
+        assert client.request(method, re.sub(r"{\w+}", "1", path), headers=SAME_SITE).status_code == 401, (method, path)
 
 
 def test_owner_routes_need_a_session(client):

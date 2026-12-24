@@ -112,6 +112,13 @@ def test_booking_is_rate_limited(client, row, monkeypatch):
     assert client.post(url, json={"name": "B", "contact": "b"}).status_code == 429
 
 
+def test_a_nearly_full_class_does_not_reveal_who_booked(client, row):
+    url = f"/api/v1/public/classes/{row.id}/bookings"
+    assert client.post(url, json={"name": "Ana", "contact": "@ana", "spots": 2}).status_code == 201
+    known, unknown = (client.post(url, json={"name": "X", "contact": c, "spots": 5}).json() for c in ("@ana", "@someone"))
+    assert known == unknown
+
+
 # --- Coach profiles --------------------------------------------------------------
 
 

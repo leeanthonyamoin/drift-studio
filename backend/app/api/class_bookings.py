@@ -13,7 +13,7 @@ from app.models import StudioClass
 from app.ratelimit import RateLimiter, client_ip
 
 router = APIRouter(prefix="/public", tags=["public"])
-limiter = RateLimiter(get_settings().booking_attempts_per_minute, get_settings().rate_limit_per_day)
+limiter = RateLimiter(get_settings().booking_attempts_per_minute, get_settings().rate_limit_per_day, "booking")
 
 
 class ClassBookingIn(BaseModel):

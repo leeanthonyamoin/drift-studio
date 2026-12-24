@@ -4,7 +4,7 @@ import pytest
 
 from app.api import chat as chat_api
 from app.chat.service import ChatService
-from app.config import Settings
+from app.config import Settings, get_settings
 from app.manage import announcements
 from app.models import StudioFact
 from app.ratelimit import RateLimiter
@@ -86,6 +86,17 @@ def test_chat_rate_limit(chat, monkeypatch):
     assert chat.post("/api/v1/chat", json={"message": "hi"}).status_code == 200
     res = chat.post("/api/v1/chat", json={"message": "hi"})
     assert res.status_code == 429 and "Too many" in res.json()["detail"]
+
+
+def test_chat_has_a_limit_for_everyone_together(chat, monkeypatch):
+    monkeypatch.setattr(chat_api, "everyone", RateLimiter(100, 1))
+    assert chat.post("/api/v1/chat", json={"message": "hi"}).status_code == 200
+    assert chat.post("/api/v1/chat", json={"message": "hi"}).status_code == 429
+
+
+def test_chat_can_be_switched_off(chat, monkeypatch):
+    monkeypatch.setattr(get_settings(), "chat_enabled", False)
+    assert chat.post("/api/v1/chat", json={"message": "hi"}).status_code == 404
 
 
 def test_openapi_schema_is_served(client):

@@ -75,7 +75,7 @@ def run_tool(ctx: ToolContext, name: str, args: Any) -> tuple[str, bool]:
         return json.dumps({"error": "tool input must be an object"}), True
     try:
         result = handler(ctx, args)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         ctx.db.rollback()
         return json.dumps({"error": f"invalid input: {exc}"}), True
     return json.dumps(result, ensure_ascii=False, default=str), "error" in result

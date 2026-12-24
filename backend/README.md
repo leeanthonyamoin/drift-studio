@@ -14,13 +14,13 @@ Dependencies run one way only. The widget sends messages to the backend. The bac
 
 ## API
 
-Everything lives under `/api/v1`. The OpenAPI schema is at `/api/v1/openapi.json` and the interactive docs at `/api/docs`.
+Everything lives under `/api/v1`. The OpenAPI schema is at `/api/v1/openapi.json` and the interactive docs at `/api/docs`; both are off when `COOKIE_SECURE=true`.
 
 | Area | Routes | Who |
 |---|---|---|
 | Public | `GET /public/home`, `/classes`, `/contact`, `/rental`, `/faqs` | Anyone |
 | Class booking | `POST /public/classes/{id}/bookings` `{name, contact, spots}` | Anyone (rate limited) |
-| Chat | `POST /chat` `{message, conversation_id?}` → `{conversation_id, reply}` | Anyone (rate limited) |
+| Chat | `POST /chat` `{message, conversation_id?}` → `{conversation_id, reply}` | Anyone (rate limited; 404 unless `CHAT_ENABLED=true`) |
 | Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Owner |
 | Owner | `/owner/summary`, `/leads`, `/conversations`, `/classes`, `/coaches`, `/class-bookings`, `/bookings`, `/studio`, `/faqs`, `/announcements`, `/data-health`, `/sync`, `/embed` | Owner (cookie) |
 
@@ -91,7 +91,7 @@ copy .env.example .env
 .venv\Scripts\python -m scripts.dev_sqlite
 ```
 
-Then open http://127.0.0.1:8000/api/docs. Set `ADMIN_PASSWORD` in `.env` before the first start to use the owner routes. Chat needs the assistant running on port 8001 with the same `ASSISTANT_SERVICE_TOKEN`.
+Then open http://127.0.0.1:8000/api/docs. Set `ADMIN_PASSWORD` in `.env` before the first start to use the owner routes. Chat needs `CHAT_ENABLED=true` and the assistant running on port 8001 with the same `ASSISTANT_SERVICE_TOKEN`.
 
 To run it with Postgres and the assistant in Docker, see the [main README](../README.md#run-it-with-docker).
 

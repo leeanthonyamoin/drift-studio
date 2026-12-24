@@ -111,7 +111,8 @@ def client(db, monkeypatch) -> TestClient:
     auth.set_account(db, "admin", PASSWORD)
     for module in (public, public_bookings, announcements, bookings, class_bookings, classes, coaches, data):
         monkeypatch.setattr(module, "studio_now", lambda: NOW)
-    # Fresh limits per test: the limiters live for the whole process.
+    monkeypatch.setattr(get_settings(), "chat_enabled", True)
+    # Roomy limits, so only the tests about limits reach them.
     monkeypatch.setattr(auth_api, "login_limiter", RateLimiter(100, 100))
     monkeypatch.setattr(chat_api, "limiter", RateLimiter(100, 100))
     monkeypatch.setattr(public_bookings, "limiter", RateLimiter(100, 100))

@@ -141,6 +141,11 @@ def test_twelve_hour_time_is_accepted(db):
         ({"start_time": "afternoon"}, "start_time"),
         ({"date": "2026-12-20"}, "passed"),
         ({"pax": "a lot"}, "pax"),
+        ({"pax": float("inf")}, "pax"),
+        ({"pax": 10**12}, "pax"),
+        ({"duration_hours": float("inf")}, "duration_hours"),
+        ({"duration_hours": float("nan")}, "duration_hours"),
+        ({"duration_hours": 1e12}, "duration_hours"),
         ({"space_id": "ballroom"}, "space_id"),
     ],
 )

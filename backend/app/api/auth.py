@@ -1,7 +1,7 @@
 """Owner login and logout: an HttpOnly session cookie, never a token the page can read."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app import auth
@@ -11,12 +11,12 @@ from app.models import OwnerSession
 from app.ratelimit import RateLimiter, client_ip
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-login_limiter = RateLimiter(get_settings().login_attempts_per_minute, 10_000)
+login_limiter = RateLimiter(get_settings().login_attempts_per_minute, 200, "login")
 
 
 class LoginIn(BaseModel):
-    username: str
-    password: str
+    username: str = Field(max_length=100)
+    password: str = Field(max_length=256)
 
 
 class OwnerOut(BaseModel):
@@ -25,11 +25,11 @@ class OwnerOut(BaseModel):
 
 @router.post("/login", response_model=OwnerOut)
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> OwnerOut:
-    owner_login_enabled(db)
     check_origin(request)
     settings = get_settings()
     if not login_limiter.allow(client_ip(request, settings)):
         raise HTTPException(429, "Too many login attempts. Please wait a minute.")
+    owner_login_enabled(db)  # after the limiter, which uses a database connection of its own
     if not auth.check_password(db, body.username, body.password):
         raise HTTPException(401, "Wrong username or password.")
     token = auth.start_session(db, settings, body.username)

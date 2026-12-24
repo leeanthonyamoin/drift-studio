@@ -13,7 +13,8 @@ from app.ratelimit import RateLimiter, client_ip, hash_ip
 
 router = APIRouter(tags=["chat"])
 _settings = get_settings()
-limiter = RateLimiter(_settings.rate_limit_per_minute, _settings.rate_limit_per_day)
+limiter = RateLimiter(_settings.rate_limit_per_minute, _settings.rate_limit_per_day, "chat")
+everyone = RateLimiter(60, _settings.chat_messages_per_day, "chat-total")
 _service: ChatService | None = None
 
 
@@ -38,6 +39,8 @@ class ChatOut(BaseModel):
 @router.post("/chat", response_model=ChatOut)
 def chat(body: ChatIn, request: Request, db: Session = Depends(get_db), service: ChatService = Depends(get_chat_service)) -> ChatOut:
     settings = get_settings()
+    if not settings.chat_enabled:
+        raise HTTPException(404, "The chat is switched off.")
     text = body.message.strip()
     if not text:
         raise HTTPException(422, "Message is empty.")
@@ -47,6 +50,8 @@ def chat(body: ChatIn, request: Request, db: Session = Depends(get_db), service:
     ip_hash = hash_ip(client_ip(request, settings), settings.ip_hash_salt)
     if not limiter.allow(ip_hash):
         raise HTTPException(429, "Too many messages. Please wait a moment and try again.")
+    if not everyone.allow("all"):
+        raise HTTPException(429, "The chat is busy right now. Please try again later.")
 
     conv = db.get(Conversation, body.conversation_id) if body.conversation_id else None
     # The random conversation id is the visitor's only handle; mobile IPs change too often to bind to.

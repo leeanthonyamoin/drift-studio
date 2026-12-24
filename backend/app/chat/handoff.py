@@ -125,10 +125,10 @@ def save_rental_inquiry(db: Session, conversation_id: str | None, now: datetime,
     try:
         hours = float(args["duration_hours"])
         pax = int(args["pax"])
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return {"error": "duration_hours must be a number and pax a whole number"}
-    if pax <= 0 or hours <= 0:
-        return {"error": "duration_hours and pax must be positive"}
+    if not 0 < hours <= 24 or not 0 < pax <= 1000:  # also refuses NaN and infinity
+        return {"error": "duration_hours must be 24 or less and pax 1000 or less, both above 0"}
 
     starts_at = datetime.combine(wanted_date, start)
     if starts_at <= now:

@@ -33,11 +33,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app(*, run_lifespan: bool = True) -> FastAPI:
+    production = get_settings().cookie_secure
     app = FastAPI(
         title="Drift Studio API",
         version="1.0.0",
         lifespan=lifespan if run_lifespan else None,
-        openapi_url="/api/v1/openapi.json",
+        openapi_url=None if production else "/api/v1/openapi.json",
         docs_url="/api/docs",
         redoc_url=None,
     )

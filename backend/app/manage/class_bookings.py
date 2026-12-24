@@ -49,14 +49,14 @@ def create(
         raise InvalidInput("That class has already started.")
     if row.capacity is None:
         raise InvalidInput("This class can't be booked online yet. Contact the studio for a spot.")
-    already = db.scalar(select(ClassBooking.id).where(ClassBooking.class_id == class_id, func.lower(ClassBooking.contact) == reach.lower()))
-    if already:
-        raise InvalidInput("There is already a booking for this class with that contact.")
     left = spots_left(row, booked_spots(db, [class_id]).get(class_id, 0))
     if not left:
         raise InvalidInput("This class is full.")
     if count > left:
         raise InvalidInput(f"Only {_spots(left)} left in this class.")
+    already = db.scalar(select(ClassBooking.id).where(ClassBooking.class_id == class_id, func.lower(ClassBooking.contact) == reach.lower()))
+    if already:
+        raise InvalidInput("There is already a booking for this class with that contact.")
     booking = ClassBooking(class_id=class_id, name=who, contact=reach, spots=count, source=source)
     db.add(booking)
     db.commit()
