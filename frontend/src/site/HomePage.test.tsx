@@ -51,17 +51,17 @@ test("the statement section has the tagline and the offerings; the photo links t
   expect(screen.getByRole("status")).toHaveTextContent("Holiday hours on Dec 24.");
 });
 
-test("the About link and the hero's arrow glide to their sections", async () => {
+test("the hero's arrow glides down, and the About section leads to the About page", async () => {
   mockApi({ "GET /public/home": { body: HOME } });
   const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
-  render(<MemoryRouter initialEntries={["/#about"]}><HomePage /></MemoryRouter>);
+  render(<MemoryRouter><HomePage /></MemoryRouter>);
   const about = screen.getByRole("region", { name: "About Drift Studio" });
   expect(await within(about).findByText("A place to grow skills.")).toBeInTheDocument();
-  expect(scroll.mock.contexts).toEqual([about]);
+  expect(within(about).getByRole("link", { name: "Read our story" })).toHaveAttribute("href", "/about");
 
   await userEvent.click(screen.getByRole("link", { name: "Scroll down" }));
   expect(scroll).toHaveBeenLastCalledWith({ behavior: "smooth" });
-  expect(scroll.mock.contexts[1]).toBe(screen.getByRole("region", { name: "What we do" }));
+  expect(scroll.mock.contexts[0]).toBe(screen.getByRole("region", { name: "What we do" }));
   scroll.mockRestore();
 });
 

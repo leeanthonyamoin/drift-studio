@@ -10,14 +10,12 @@ export type PageLink = {
 };
 
 export const PAGES: PageLink[] = [
+  { key: "about", title: "About", description: "How the studio started and who is behind it.", href: "/about", icon: "store" },
   { key: "classes", title: "Classes", description: "This week's schedule, coaches and prices.", href: "/classes", icon: "calendar" },
   { key: "rental", title: "Studio rental", description: "The dance hall, rates and rental rules.", href: "/rental", icon: "store" },
   { key: "contact", title: "Contact", description: "Address, phone, email and socials.", href: "/contact", icon: "pin" },
   { key: "faqs", title: "FAQs", description: "Answers the assistant can give.", href: "/faqs", icon: "help" },
 ];
-
-/** The About section of the home page. */
-export const ABOUT = { title: "About", href: "/#about" };
 
 export const PAGE = Object.fromEntries(PAGES.map((p) => [p.key, p])) as Record<string, PageLink>;
 

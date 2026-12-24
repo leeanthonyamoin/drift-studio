@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { ownerReturn } from "../lib/ownerReturn";
 import { mockApi } from "../test/fetch";
+import { AppRoutes } from "../App";
 import { SiteLayout } from "./SiteLayout";
 
 function scrollTo(y: number) {
@@ -60,6 +61,15 @@ test("no button once logged out, and none for an owner who didn't come from an o
   const fetch = mockApi({ "GET /auth/me": { body: { username: "admin" } }, "GET /public/contact": { status: 500, body: {} } });
   render(<MemoryRouter><SiteLayout /></MemoryRouter>);
   expect(fetch.mock.calls.some(([url]) => url === "/api/v1/auth/me")).toBe(false);
+});
+
+test("About is a page of its own, and the menu marks it instead of Home", () => {
+  mockApi({ "GET /public/contact": { status: 500, body: {} } });
+  render(<MemoryRouter initialEntries={["/about"]}><AppRoutes /></MemoryRouter>);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("About");
+  const menu = within(screen.getByRole("navigation", { name: "Studio pages" }));
+  expect(menu.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
+  expect(menu.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
 });
 
 test("pages without a photo behind the header keep it solid", () => {

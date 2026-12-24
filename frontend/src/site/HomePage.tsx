@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 
 import { publicApi } from "../api";
 import { scrollToSection } from "../lib/scroll";
@@ -14,19 +14,13 @@ const HERO_LINKS: { href: string; label: string; icon: IconName }[] = [
 ];
 
 export function HomePage() {
-  const { data, error } = useLoad(publicApi.home);
-  const { hash, key } = useLocation();
-  const loaded = !!(data || error);
+  const { data } = useLoad(publicApi.home);
   const statement = useReveal<HTMLElement>();
   const about = useReveal<HTMLElement>();
   const studio = useReveal<HTMLElement>();
   useEffect(() => {
     document.title = "Drift Studio";
   }, []);
-  // "/#about": wait for the text above the section, then glide to it. `key` makes a second click work too.
-  useEffect(() => {
-    if (hash && loaded) scrollToSection(hash.slice(1));
-  }, [hash, key, loaded]);
 
   return (
     <main id="main" className="home">
@@ -104,8 +98,8 @@ export function HomePage() {
           <p className="studio-eyebrow">About</p>
           <h2 id="about-title">About Drift Studio</h2>
           {data?.description && <p className="about-text">{data.description}</p>}
-          <Link className="studio-link" to="/classes">
-            See this week's classes <Icon name="arrow" size={18} />
+          <Link className="studio-link" to="/about">
+            Read our story <Icon name="arrow" size={18} />
           </Link>
         </div>
         <figure className="studio-frame reveal" style={{ transitionDelay: ".12s" }}>

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { publicApi } from "../api";
 import { useLoad } from "../lib/useLoad";
 import { Icon, socialName as label } from "./Icon";
-import { ABOUT, PAGES } from "./pages";
+import { PAGES } from "./pages";
 import { SocialLinks } from "./SocialLinks";
 
 /** The site footer: page links, socials and contact, where to find the studio, and the demo line. */
@@ -30,7 +30,6 @@ export function SiteFooter() {
           <h2>Explore</h2>
           <ul role="list">
             <li><Link to="/">Home</Link></li>
-            <li><Link to={ABOUT.href}>{ABOUT.title}</Link></li>
             {PAGES.map((p) => (
               <li key={p.key}>
                 <Link to={p.href}>{p.title}</Link>

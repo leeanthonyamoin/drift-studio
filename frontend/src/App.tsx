@@ -12,6 +12,7 @@ import { LeadsPage } from "./owner/LeadsPage";
 import { LoginPage } from "./owner/LoginPage";
 import { OwnerLayout } from "./owner/OwnerLayout";
 import { StudioPage } from "./owner/StudioPage";
+import { AboutPage } from "./site/AboutPage";
 import { ClassesPage } from "./site/ClassesPage";
 import { ContactPage } from "./site/ContactPage";
 import { FaqsPage } from "./site/FaqsPage";
@@ -25,6 +26,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="classes" element={<ClassesPage />} />
         <Route path="rental" element={<RentalPage />} />
         <Route path="contact" element={<ContactPage />} />
