@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { publicApi, type Schedule, type ScheduleClass } from "../api";
+import { CHAT_ENABLED } from "../lib/chat";
 import { dateBlock, peso } from "../lib/format";
 import { useLoad } from "../lib/useLoad";
 import { BookClass, spotsText } from "./BookClass";
@@ -141,9 +142,11 @@ function Agenda({ schedule, onBook }: { schedule: Schedule; onBook: (c: Schedule
           </p>
         )}
       </section>
-      <p className="fine">
-        Questions about a class? Tap <Icon name="chat" size={14} /> to ask the assistant.
-      </p>
+      {CHAT_ENABLED && (
+        <p className="fine">
+          Questions about a class? Tap <Icon name="chat" size={14} /> to ask the assistant.
+        </p>
+      )}
     </>
   );
 }

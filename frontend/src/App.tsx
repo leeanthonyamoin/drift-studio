@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 
+import { WakingNotice } from "./lib/WakingNotice";
 import { AnnouncementsPage } from "./owner/AnnouncementsPage";
 import { BookingsPage } from "./owner/BookingsPage";
 import { ClassesPage as OwnerClassesPage } from "./owner/ClassesPage";
@@ -54,6 +55,7 @@ export function App() {
   return (
     <BrowserRouter>
       <AppRoutes />
+      <WakingNotice />
     </BrowserRouter>
   );
 }

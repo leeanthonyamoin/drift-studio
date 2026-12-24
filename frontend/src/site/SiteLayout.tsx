@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 
+import { CHAT_ENABLED } from "../lib/chat";
 import { useScrolled } from "../lib/useScrolled";
 import { startWidget } from "../widget/boot";
 import { BackToOwner } from "./BackToOwner";
@@ -12,7 +13,9 @@ export function ask(text: string): void {
   window.driftChat?.ask(text);
 }
 
+/** A button that asks the chat; nothing when the chat is off. */
 export function AskButton({ text, className = "btn", children, label }: { text: string; className?: string; children: ReactNode; label?: string }) {
+  if (!CHAT_ENABLED) return null;
   return (
     <button className={className} type="button" onClick={() => ask(text)} aria-label={label} title={label}>
       {children}
@@ -57,6 +60,7 @@ export function SiteLayout() {
 
   // The chat bubble belongs to the public pages; owner screens hide it.
   useEffect(() => {
+    if (!CHAT_ENABLED) return;
     const widget = startWidget("", window.location.origin);
     widget.host.hidden = false;
     return () => {

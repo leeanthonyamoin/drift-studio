@@ -5,3 +5,7 @@
 
 /* Week tabs are buttons now, not links. */
 .week { font: inherit; color: inherit; border: 0; cursor: pointer; text-align: left; }
+
+/* "The demo server is waking up": over the page, bottom left, clear of the chat bubble. */
+.waking { position: fixed; left: 16px; bottom: 16px; z-index: 20; max-width: min(360px, calc(100vw - 32px)); }
+.waking p { padding: 12px 16px; background: var(--wall); color: var(--ink); border-left: 4px solid var(--orange); border-radius: var(--radius); box-shadow: var(--shadow-2); font: 15px/1.4 var(--body); }

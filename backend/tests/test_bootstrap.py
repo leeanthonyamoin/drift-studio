@@ -30,7 +30,7 @@ def test_force_reloads_the_json(engine):
     forced = load_starter_data(db, STUDIO, CATALOG, force=True)
     assert forced.facts_loaded
     assert db.get(StudioFact, "studio.tagline").value != "Edited"
-    assert db.query(StudioClass).count() == 81
+    assert db.query(StudioClass).count() == 351
 
 
 def test_owner_classes_survive_a_catalog_reload(engine):

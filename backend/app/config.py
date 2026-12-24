@@ -1,6 +1,7 @@
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -51,9 +52,20 @@ class Settings(BaseSettings):
     max_turns_per_conversation: int = 30
     max_message_chars: int = 1000
     trust_proxy_headers: bool = False
+    # Shared with the Cloudflare Worker in front of the site. Requests that carry it also carry the visitor's IP.
+    proxy_token: str = ""
     ip_hash_salt: str = "change-me"
 
     timezone: str = "Asia/Manila"
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg(cls, url: str) -> str:
+        """Hosts such as Neon hand out postgresql:// addresses; SQLAlchemy needs the driver named."""
+        for scheme in ("postgres://", "postgresql://"):
+            if url.startswith(scheme):
+                return "postgresql+psycopg://" + url.removeprefix(scheme)
+        return url
 
     @property
     def widget_origins(self) -> list[str]:

@@ -1,6 +1,7 @@
 """Tiny in-memory sliding-window rate limiter (single process is enough for a demo)."""
 
 import hashlib
+import secrets
 import threading
 import time
 from collections import defaultdict, deque
@@ -30,6 +31,11 @@ class RateLimiter:
 
 
 def client_ip(request: Request, settings: Settings) -> str:
+    sent = request.headers.get("x-proxy-token", "")
+    if settings.proxy_token and secrets.compare_digest(sent.encode(), settings.proxy_token.encode()):
+        visitor = request.headers.get("x-visitor-ip")
+        if visitor:
+            return visitor.strip()
     if settings.trust_proxy_headers:
         for header in ("cf-connecting-ip", "x-forwarded-for"):
             value = request.headers.get(header)

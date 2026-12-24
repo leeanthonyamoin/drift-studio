@@ -31,3 +31,7 @@ Thumbs.db
 
 # Third-party Claude plugin skills (local only)
 .claude/skills/
+
+# Cloudflare
+.wrangler/
+.dev.vars

@@ -1,3 +1,5 @@
+import { CHAT_ENABLED } from "../lib/chat";
+
 // Outline icons, 24px grid. Width and height are set on the tag so they stay small even if CSS fails.
 
 const PATHS = {
@@ -57,7 +59,7 @@ export function Pending({ items }: { items: string[] }) {
   return (
     <div className="pending">
       <span className="pending-tag">Not confirmed yet</span>
-      <span>{items.join(", ")}. The assistant hands these questions to the studio.</span>
+      <span>{items.join(", ")}.{CHAT_ENABLED && " The assistant hands these questions to the studio."}</span>
     </div>
   );
 }

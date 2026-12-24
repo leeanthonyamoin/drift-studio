@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 
 import { ApiError, authApi, type Owner } from "../api";
+import { CHAT_ENABLED } from "../lib/chat";
 import { ownerReturn } from "../lib/ownerReturn";
 import "./owner.css";
 
@@ -102,7 +103,7 @@ export function OwnerLayout() {
             Owner
           </span>
           <nav aria-label="Owner screens">
-            {NAV.map(([to, label]) => (
+            {NAV.filter(([to]) => CHAT_ENABLED || to !== "/owner/embed").map(([to, label]) => (
               <NavLink key={to} to={to} end={to === "/owner"}>
                 {label}
               </NavLink>

@@ -40,12 +40,13 @@ npm run gen:api
 | `src/site/` | The public pages and their layout |
 | `src/owner/` | The owner screens: `OwnerLayout` checks the session and goes to `/owner_login` when there is none |
 | `src/widget/` | The chat widget: `api.ts` (backend), `history.ts` (what the box showed), `render.ts` (safe text to DOM), `panel.ts` (UI), `boot.ts` (one per page), `drift-chat.ts` (embeddable entry) |
-| `src/lib/` | Loading data, display formats and the pop-up form |
+| `src/lib/` | Loading data, display formats, the pop-up form, the chat switch and the "waking up" notice |
+| `worker/` | The Cloudflare Worker that passes `/api` to the backend in production |
 | `src/styles/` | `site.css` for the public pages; owner styles live in `src/owner/owner.css`, scoped to `.owner-app` |
 
 ## Owner login
 
-The site doesn't link to the login: the owner opens `/owner_login` and signs in with the username and password from the backend's `.env`. The backend sets an HttpOnly session cookie, so the page never sees a token. That only works when the browser sees `/api` on the same site as the page: in development, Vite proxies `/api` to the backend. In production, serve both behind one host, or proxy `/api` the same way.
+The site doesn't link to the login: the owner opens `/owner_login` and signs in with the username and password from the backend's `.env`. The backend sets an HttpOnly session cookie, so the page never sees a token. That only works when the browser sees `/api` on the same site as the page: in development, Vite proxies `/api` to the backend. In production, the Cloudflare Worker does the same ([deploy guide](../docs/deploy.md)).
 
 ## Run it locally
 
@@ -75,7 +76,7 @@ In development the dev server serves it at `/widget/drift-chat.js` too. The back
 npm run build
 ```
 
-This type-checks, then builds the site into `dist/` and the widget into `dist/widget/drift-chat.js`. `npm run preview` serves the build on port 4173, with the same `/api` proxy.
+This type-checks, then builds the site into `dist/` and the widget into `dist/widget/drift-chat.js`. A build leaves the chat out unless `VITE_CHAT_ENABLED=true`. `npm run preview` serves the build on port 4173, with the same `/api` proxy.
 
 ## Tests
 

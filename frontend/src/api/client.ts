@@ -1,6 +1,8 @@
 // The one place that calls fetch. Every request goes to the same site (/api),
 // so the owner's HttpOnly session cookie travels with it and nothing else is needed.
 
+import { watch } from "../lib/slowRequests";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -23,12 +25,14 @@ function messageOf(body: unknown): string {
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api/v1${path}`, {
-      method,
-      credentials: "same-origin",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    res = await watch(
+      fetch(`/api/v1${path}`, {
+        method,
+        credentials: "same-origin",
+        headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    );
   } catch {
     throw new ApiError(0, "Can't reach the studio's server. Check your connection and try again.");
   }

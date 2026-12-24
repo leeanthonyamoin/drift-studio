@@ -1,4 +1,7 @@
+import { Link } from "react-router";
+
 import { publicApi } from "../api";
+import { CHAT_ENABLED } from "../lib/chat";
 import { num, peso } from "../lib/format";
 import { useLoad } from "../lib/useLoad";
 import { Icon, Pending } from "./Icon";
@@ -91,6 +94,11 @@ export function RentalPage() {
                     <Icon name="chat" size={16} />
                     Ask about renting
                   </AskButton>
+                  {!CHAT_ENABLED && !v.booking_url && (
+                    <Link className="btn" to="/contact">
+                      Contact the studio
+                    </Link>
+                  )}
                 </div>
               </section>
             ))}

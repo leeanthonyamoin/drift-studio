@@ -1,4 +1,5 @@
 import { publicApi } from "../api";
+import { CHAT_ENABLED } from "../lib/chat";
 import { useLoad } from "../lib/useLoad";
 import { Icon } from "./Icon";
 import { AskButton, LoadError, PageHead } from "./SiteLayout";
@@ -32,7 +33,7 @@ export function FaqsPage() {
           {!!data.waiting.length && (
             <section className="panel">
               <h2>Waiting for the studio's answer</h2>
-              <p className="muted">The assistant won't guess these. It passes them to the studio instead.</p>
+              {CHAT_ENABLED && <p className="muted">The assistant won't guess these. It passes them to the studio instead.</p>}
               <ul className="waiting" role="list">
                 {data.waiting.map((f) => (
                   <li key={f.id}>

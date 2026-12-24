@@ -1,0 +1,26 @@
+# The backend on Render's free plan. The site runs on Cloudflare and the database on Neon.
+# Step by step: docs/deploy.md
+services:
+  - type: web
+    name: drift-studio-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    healthCheckPath: /healthz
+    envVars:
+      # Asked for once, when the Blueprint is created.
+      - key: DATABASE_URL # Neon's connection string
+        sync: false
+      - key: ADMIN_PASSWORD # empty = owner screens off
+        sync: false
+      - key: OWNER_ALLOWED_ORIGINS # the site's address, e.g. https://drift-studio.<you>.workers.dev
+        sync: false
+      - key: PROXY_TOKEN # the same value as on the Cloudflare Worker
+        sync: false
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SYNC_ENABLED
+        value: "false"

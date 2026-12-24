@@ -14,7 +14,7 @@ export const PAGES: PageLink[] = [
   { key: "classes", title: "Classes", description: "This week's schedule, coaches and prices.", href: "/classes", icon: "calendar" },
   { key: "rental", title: "Studio rental", description: "The dance hall, rates and rental rules.", href: "/rental", icon: "store" },
   { key: "contact", title: "Contact", description: "Address, phone, email and socials.", href: "/contact", icon: "pin" },
-  { key: "faqs", title: "FAQs", description: "Answers the assistant can give.", href: "/faqs", icon: "help" },
+  { key: "faqs", title: "FAQs", description: "Common questions about the studio.", href: "/faqs", icon: "help" },
 ];
 
 export const PAGE = Object.fromEntries(PAGES.map((p) => [p.key, p])) as Record<string, PageLink>;

@@ -62,6 +62,10 @@ Open http://localhost:5173. The site doesn't link to the owner screens: log in a
 
 Each service runs on its own, with the backend on SQLite. Start the [assistant](assistant/README.md#run-it-locally), then the [backend](backend/README.md#run-it-locally), then the [frontend](frontend/README.md#run-it-locally).
 
+## Deploy
+
+The site, backend and database can run on free plans at Cloudflare, Render and Neon, with the chat off. See [the deploy guide](docs/deploy.md).
+
 ## Tests
 
 Each folder has its own tests, and none of them need a network or an API key:

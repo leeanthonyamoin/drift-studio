@@ -1,0 +1,16 @@
+// The site on Cloudflare Workers (free plan). See docs/deploy.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "drift-studio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // BACKEND_URL and PROXY_TOKEN are set in the Cloudflare dashboard; a deploy must not wipe them.
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist",
+    // Direct links such as /classes and /owner_login open the app.
+    "not_found_handling": "single-page-application",
+    // Everything else is a static file, which costs no Worker requests.
+    "run_worker_first": ["/api/*"]
+  }
+}

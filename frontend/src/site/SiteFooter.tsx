@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 
 import { publicApi } from "../api";
+import { CHAT_ENABLED } from "../lib/chat";
 import { useLoad } from "../lib/useLoad";
 import { Icon, socialName as label } from "./Icon";
 import { PAGES } from "./pages";
@@ -20,10 +21,12 @@ export function SiteFooter() {
             <img src="/brand/drift-wordmark-light.png" alt="" width={168} height={52} loading="lazy" />
           </Link>
           <p>Dance classes, workshops, Zumba and studio rental for rehearsals and events.</p>
-          <button type="button" className="foot-ask" onClick={() => window.driftChat?.ask("What does Drift Studio offer?")}>
-            <Icon name="chat" size={16} />
-            Ask the assistant
-          </button>
+          {CHAT_ENABLED && (
+            <button type="button" className="foot-ask" onClick={() => window.driftChat?.ask("What does Drift Studio offer?")}>
+              <Icon name="chat" size={16} />
+              Ask the assistant
+            </button>
+          )}
         </div>
 
         <nav className="foot-col" aria-label="Footer">
@@ -60,7 +63,7 @@ export function SiteFooter() {
               {data.hours && <span>Open {data.hours}</span>}
             </address>
           ) : (
-            <p className="foot-muted">The address isn't confirmed yet.</p>
+            data && <p className="foot-muted">The address isn't confirmed yet.</p>
           )}
           <Link className="foot-more" to="/contact">
             Directions and contact
