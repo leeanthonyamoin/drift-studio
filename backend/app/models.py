@@ -171,7 +171,7 @@ class ClassBooking(Base):
     name: Mapped[str] = mapped_column(String(150))
     contact: Mapped[str] = mapped_column(String(200))
     spots: Mapped[int] = mapped_column(Integer, default=1)
-    source: Mapped[str] = mapped_column(String(10), default="web")  # web | owner
+    source: Mapped[str] = mapped_column(String(10), default="web")  # web | chat | owner
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

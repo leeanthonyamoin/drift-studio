@@ -30,7 +30,7 @@ class OwnerClassBookingOut(BaseModel):
     name: str
     contact: str
     spots: int
-    source: str  # web | owner
+    source: str  # web | chat | owner
     created_at: datetime
 
     @classmethod

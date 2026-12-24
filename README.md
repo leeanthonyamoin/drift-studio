@@ -2,7 +2,7 @@
 
 # Drift Studio
 
-The website, owner screens and AI chat assistant for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. Visitors book classes on the site and ask the chat about classes, open spots, prices and rental; it answers from facts the owner has confirmed and passes everything else to staff.
+The website, owner screens and AI chat assistant for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. Visitors book classes on the site or in the chat, and ask the chat about classes, open spots, prices and rental; it answers from facts the owner has confirmed and passes everything else to staff.
 
 > Demo assistant. Nothing here is a real booking.
 

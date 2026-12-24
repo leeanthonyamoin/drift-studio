@@ -6,7 +6,7 @@ from app.assistant.tools import OPENAI_TOOLS, TOOLS
 BACKEND_TOOLS = (
     "get_studio_info", "search_classes", "get_camps", "get_rental_info", "estimate_rental_cost",
     "get_rental_policies", "get_faq", "save_rental_inquiry", "handoff_to_staff", "get_booked_times",
-    "get_announcements",
+    "get_announcements", "book_class",
 )
 
 

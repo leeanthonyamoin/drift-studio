@@ -68,6 +68,7 @@ def get_studio_info(db: Session, topic: str) -> dict[str, Any]:
 def _fmt_class(c: StudioClass, booked: int) -> dict[str, Any]:
     assert c.starts_at is not None
     return {
+        "class_id": c.id,
         "date": c.starts_at.date().isoformat(),
         "day": c.starts_at.strftime("%A"),
         "time": c.starts_at.strftime("%I:%M %p").lstrip("0"),
@@ -136,8 +137,8 @@ def search_classes(
         "unknown": (["spots_left"] if any(r.capacity is None for r in shown) else []) + ["discounts"],
         "note": (
             "spots_left is live: how many spots of the capacity are still open right now (0 = full, null = not known). "
-            "Visitors book a class themselves with the Book button on this website's Classes page; you can't book for them. "
-            "Where spots_left is null, send the register_url if there is one, or offer the studio's contact channels "
+            "Use book_class with the class_id to book for the visitor, or they can tap Book on this website's Classes page. "
+            "Where spots_left is null it can't be booked online: send the register_url if there is one, or offer the studio's contact channels "
             "(get_studio_info topic contact)."
         ),
     }

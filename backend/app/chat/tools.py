@@ -12,7 +12,7 @@ from typing import Any, Callable
 
 from sqlalchemy.orm import Session
 
-from app.chat import handoff
+from app.chat import class_booking, handoff
 from app.facts import queries
 from app.manage import announcements, bookings
 
@@ -53,6 +53,7 @@ HANDLERS: dict[str, Handler] = {
     "search_classes": lambda c, a: queries.search_classes(
         c.db, c.now, a.get("date_from"), a.get("date_to"), a.get("coach"), a.get("style")
     ),
+    "book_class": lambda c, a: class_booking.book_class(c.db, c.conversation_id, c.now, a),
     "get_camps": lambda c, a: queries.get_camps(c.db, c.now.date(), a.get("status")),
     "get_rental_info": lambda c, a: queries.get_rental_info(c.db, a.get("venue_id"), a.get("pax")),
     "estimate_rental_cost": lambda c, a: queries.estimate_rental_cost(c.db, a.get("space_id", ""), float(a.get("hours", 0))),

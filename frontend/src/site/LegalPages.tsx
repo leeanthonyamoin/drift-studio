@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { PageHead } from "./SiteLayout";
 
 /** Change this whenever the wording below changes. */
-const UPDATED = "December 24, 2026";
+const UPDATED = "December 25, 2026";
 const EMAIL = "driftstudioph@gmail.com";
 
 const Email = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
@@ -32,7 +32,7 @@ export function PrivacyPage() {
 
       <h2>What the site collects</h2>
       <ul>
-        <li><strong>Class bookings:</strong> the name, the mobile number or email, and the number of spots you enter.</li>
+        <li><strong>Class bookings:</strong> the name, the mobile number or email, and the number of spots you enter or give to the chat assistant.</li>
         <li>
           <strong>Chat, when it's available:</strong> the messages you send and the replies. If you ask about renting or leave a question for the studio, also the details you
           give, such as your name, contact, date and purpose.

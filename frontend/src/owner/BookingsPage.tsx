@@ -9,6 +9,9 @@ import { useOwner } from "./OwnerLayout";
 
 const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local
 
+/** Who made a class booking, by its `source`. */
+const ENTERED_BY: Record<string, string> = { web: "Visitor", chat: "Visitor in chat", owner: "You" };
+
 type Act = (action: () => Promise<unknown>, ok: string) => void;
 type FormProps = { onClose: () => void; onSaved: () => void };
 
@@ -182,7 +185,7 @@ export function BookingsPage() {
                   <td>{b.coach_raw}</td>
                   <td>{b.name}<br /><span className="muted">{b.contact}</span></td>
                   <td>{b.spots}</td>
-                  <td className="muted">{b.source === "web" ? `Visitor, #${b.id}` : `You, #${b.id}`}</td>
+                  <td className="muted">{ENTERED_BY[b.source] ?? "Visitor"}, #{b.id}</td>
                   <td>
                     <button className="danger" type="button" onClick={() => confirm(`Cancel ${b.name}'s booking?`) && act(() => ownerApi.cancelClassBooking(b.id), "Booking cancelled.")}>
                       Cancel

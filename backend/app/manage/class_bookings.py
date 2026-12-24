@@ -33,16 +33,18 @@ def _spots(n: int) -> str:
     return f"{n} {'spot' if n == 1 else 'spots'}"
 
 
-def create(
-    db: Session, class_id: int, name: str, contact: str, spots: int | str, now: datetime, source: str, max_spots: int | None = None
-) -> ClassBooking:
+def check(
+    db: Session, class_id: int, name: str, contact: str, spots: int | str, now: datetime, max_spots: int | None = None, lock: bool = False
+) -> tuple[StudioClass, str, str, int]:
+    """The class and the cleaned name, contact and spots, or InvalidInput if this can't be booked."""
     who = parsing.text(name, "Name", required=True, limit=150)
     reach = parsing.text(contact, "Contact", required=True, limit=200)
     count = parsing.number(str(spots), "Spots", required=True, minimum=1, integer=True)
     if max_spots and count > max_spots:
         raise InvalidInput(f"You can book up to {max_spots} spots at a time. For a bigger group, contact the studio.")
     # Lock the class row so two people can't both take the last spot (Postgres; SQLite writes one at a time).
-    row = db.scalar(select(StudioClass).where(StudioClass.id == class_id).with_for_update())
+    q = select(StudioClass).where(StudioClass.id == class_id)
+    row = db.scalar(q.with_for_update() if lock else q)
     if row is None or row.removed_at is not None or not row.parse_ok or row.starts_at is None:
         raise InvalidInput("That class is no longer on the schedule.")
     if row.starts_at <= now:
@@ -57,6 +59,13 @@ def create(
     already = db.scalar(select(ClassBooking.id).where(ClassBooking.class_id == class_id, func.lower(ClassBooking.contact) == reach.lower()))
     if already:
         raise InvalidInput("There is already a booking for this class with that contact.")
+    return row, who, reach, count
+
+
+def create(
+    db: Session, class_id: int, name: str, contact: str, spots: int | str, now: datetime, source: str, max_spots: int | None = None
+) -> ClassBooking:
+    _, who, reach, count = check(db, class_id, name, contact, spots, now, max_spots, lock=True)
     booking = ClassBooking(class_id=class_id, name=who, contact=reach, spots=count, source=source)
     db.add(booking)
     db.commit()

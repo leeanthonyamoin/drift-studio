@@ -60,7 +60,7 @@ When the last appended message has `tool_calls`, `reply` is `null`. The backend 
 
 ### Class bookings
 
-A class with a capacity can be booked on the site. A booking holds its spots at once, and can't go over the capacity. The assistant reads the same live count (`spots_left` in `search_classes`) but can't book. The owner can't lower a class's capacity below what's booked, or remove a class that has bookings.
+A class with a capacity can be booked on the site. A booking holds its spots at once, and can't go over the capacity. The assistant reads the same live count (`spots_left` in `search_classes`) and can book with `book_class`: the first call only returns the details to read back, and the backend saves the booking when the same details come again after the visitor's next message ([app/chat/class_booking.py](app/chat/class_booking.py)). The owner can't lower a class's capacity below what's booked, or remove a class that has bookings.
 
 One room is stored as several Spaces, one per use, each with its own rate. A rental for any use blocks the whole room.
 

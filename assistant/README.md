@@ -2,7 +2,7 @@
 
 The chat assistant for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. It holds the prompt, the tool definitions and the OpenAI call, and nothing else. It has no database and never calls the other services.
 
-> Nothing the assistant does books, holds or confirms anything.
+> The assistant can book a class once the visitor agrees to the details; the backend checks that they did. It never books or confirms a rental.
 
 It is one of the three services in this repo; the [main README](../README.md) shows how they fit together.
 

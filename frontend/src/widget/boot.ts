@@ -26,8 +26,8 @@ export function startWidget(apiBase: string, assetBase: string): Widget {
     title: "Drift Studio",
     subtitle: "Classes · workshops · Zumba · rentals",
     greeting:
-      "Hi! I'm the Drift Studio assistant. I can help with dance classes, workshops, Zumba and renting the studio for rehearsals or events. What would you like to know?",
-    suggestions: ["What does Drift Studio offer?", "Classes this week", "Can I rent the studio for an event?", "Where is the studio?"],
+      "Hi! I'm the Drift Studio assistant. I can book a dance class for you, and help with workshops, Zumba and renting the studio for rehearsals or events. What would you like to know?",
+    suggestions: ["What does Drift Studio offer?", "Classes this week", "Book a class", "Can I rent the studio for an event?", "Where is the studio?"],
     notice: "Demo assistant. Nothing here is a real booking. Anything you share is saved for this demo only.",
     privacyUrl: new URL("/privacy", assetBase).href,
   });

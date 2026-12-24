@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "description": "Facts about Drift Studio, supplied by the studio's owner (from the 'Drift Studio 101' flyer). Nothing the assistant does books or confirms anything. The bot never states a TODO_VERIFY value and hands off instead. Regular classes are NOT in this file: they come from data/products.json (sample schedule, see scripts/make_demo_catalog.py).",
+    "description": "Facts about Drift Studio, supplied by the studio's owner (from the 'Drift Studio 101' flyer). The assistant can book a class but never confirms a rental. The bot never states a TODO_VERIFY value and hands off instead. Regular classes are NOT in this file: they come from data/products.json (sample schedule, see scripts/make_demo_catalog.py).",
     "collected_on": "2026-12-21",
     "collected_by": "Drift Studio owner",
     "conventions": {

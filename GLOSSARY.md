@@ -29,7 +29,7 @@ How many spots a Class has. Spots left is the Capacity minus the spots held by C
 _Avoid_: Slots, max pax (that is a Space's capacity)
 
 **Class Booking**:
-One or more spots in a Class held for a visitor, made on the site or entered by the owner. The assistant never makes one.
+One or more spots in a Class held for a visitor, made on the site, made by the assistant in the chat once the visitor agrees to the details, or entered by the owner.
 _Avoid_: Registration, reservation, Booking (on its own)
 
 ## Rentals

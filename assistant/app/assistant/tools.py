@@ -50,6 +50,25 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "book_class",
+        "description": (
+            "Book spots in one Class for the visitor. Needs class_id (from search_classes), and the name and contact the "
+            "visitor gave. The first call books nothing: it returns the details to read back. After the visitor says yes, "
+            "call it again with exactly the same details to book. Not for rentals."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "class_id": {"type": "integer", "description": "From search_classes"},
+                "name": {"type": "string"},
+                "contact": {"type": "string", "description": "Mobile number or email"},
+                "spots": {"type": "integer", "minimum": 1, "maximum": 5, "description": "How many people, 1 if they didn't say"},
+            },
+            "required": ["class_id", "name", "contact", "spots"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "get_camps",
         "description": "Get dance Camps (multi-week programs), their coaches, styles, schedules and status.",
         "input_schema": {
