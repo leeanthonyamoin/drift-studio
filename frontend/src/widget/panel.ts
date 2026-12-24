@@ -4,6 +4,7 @@
 import { ChatError, type ChatApi } from "./api";
 import type { ChatHistory, Kind } from "./history";
 import { renderInline, renderReply } from "./render";
+import { typeOut } from "./typeOut";
 
 const ICON_CHAT =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.5 21l3.6-1.8c1.2.4 2.5.6 3.9.6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg>';
@@ -16,7 +17,6 @@ export type WidgetOptions = {
   css: string;
   logoUrl: string;
   title: string;
-  subtitle: string;
   greeting: string;
   suggestions: string[];
   notice: string;
@@ -47,7 +47,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function mountWidget({ api, history = null, css, logoUrl, title, subtitle, greeting, suggestions, notice, privacyUrl }: WidgetOptions): Widget {
+export function mountWidget({ api, history = null, css, logoUrl, title, greeting, suggestions, notice, privacyUrl }: WidgetOptions): Widget {
   const host = el("div", { id: "drift-chat-widget" });
   const root = host.attachShadow({ mode: "open" });
   document.body.append(host);
@@ -63,7 +63,7 @@ export function mountWidget({ api, history = null, css, logoUrl, title, subtitle
   const panel = el("section", { class: "panel", role: "dialog", "aria-label": `${title} chat`, hidden: "" }, [
     el("header", {}, [
       el("img", { src: logoUrl, alt: "", class: "logo" }),
-      el("div", { class: "titles" }, [el("strong", {}, [title]), el("span", {}, [subtitle])]),
+      el("strong", { class: "title" }, [title]),
       newChat,
       close,
     ]),
@@ -77,6 +77,19 @@ export function mountWidget({ api, history = null, css, logoUrl, title, subtitle
   root.append(el("style", {}, [css]), panel, launcher);
 
   let busy = false;
+  let greetingMsg: HTMLElement | null = null; // the greeting, while it waits to be typed out on first open
+  let finishTyping = () => {};
+
+  /** Type a new assistant message out, once. Saved messages are shown as they are. */
+  function type(msg: HTMLElement): void {
+    finishTyping();
+    log.setAttribute("aria-busy", "true"); // screen readers wait for the whole message
+    finishTyping = typeOut(
+      msg,
+      () => (log.scrollTop = log.scrollHeight),
+      () => log.removeAttribute("aria-busy"),
+    );
+  }
 
   function add(kind: Kind, text: string): HTMLElement {
     const msg = el("div", { class: `msg ${kind}` });
@@ -96,9 +109,11 @@ export function mountWidget({ api, history = null, css, logoUrl, title, subtitle
 
   // Shows the saved conversation if there is one (the visitor came from another page), else the greeting.
   function start(): void {
+    finishTyping();
     log.replaceChildren();
-    add("bot", greeting);
+    const first = add("bot", greeting);
     const saved = history ? history.messages(api.conversationId) : [];
+    greetingMsg = saved.length || history?.greeted ? null : first;
     for (const m of saved) add(m.kind, m.text);
     chips.hidden = saved.length > 0;
   }
@@ -111,6 +126,12 @@ export function mountWidget({ api, history = null, css, logoUrl, title, subtitle
     if (history) history.open = open;
     if (open) log.scrollTop = log.scrollHeight;
     if (open && focus) input.focus();
+    if (open && greetingMsg) {
+      type(greetingMsg);
+      greetingMsg = null;
+      if (history) history.greeted = true;
+    }
+    if (!open) finishTyping();
   }
 
   function autosize(): void {
@@ -124,13 +145,16 @@ export function mountWidget({ api, history = null, css, logoUrl, title, subtitle
     busy = true;
     send.disabled = true;
     chips.hidden = true;
+    finishTyping();
     add("me", message);
     input.value = "";
     autosize();
     const dots = typing();
     try {
       const reply = await api.send(message);
-      add("bot", reply);
+      dots.remove();
+      const msg = add("bot", reply);
+      if (!panel.hidden) type(msg);
       // Saved only once the backend has replied: that is when the conversation id is known.
       history?.add(api.conversationId, "me", message);
       history?.add(api.conversationId, "bot", reply);

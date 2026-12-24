@@ -1,0 +1,4 @@
+# Found a security problem? Please report it here instead of posting it.
+Contact: mailto:driftstudioph@gmail.com
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, tl

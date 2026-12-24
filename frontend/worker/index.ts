@@ -1,5 +1,5 @@
 // The Cloudflare Worker in front of the site. Cloudflare serves the built files itself;
-// only /api/* reaches this code (see run_worker_first in wrangler.jsonc). Passing it on from
+// only /api/* and paths that must not exist reach this code (see run_worker_first in wrangler.jsonc). Passing it on from
 // the site's own address keeps the owner's session cookie first-party, like Vite's dev proxy.
 
 export type Env = {

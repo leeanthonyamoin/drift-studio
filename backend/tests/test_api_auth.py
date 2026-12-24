@@ -79,6 +79,7 @@ def test_set_password_script_keeps_the_username(client, db, monkeypatch):
     from scripts import set_password
 
     monkeypatch.setattr("sys.argv", ["set_password"])
+    monkeypatch.setattr(set_password, "times_leaked", lambda password: 0)  # no network in tests
     monkeypatch.setattr(set_password.getpass, "getpass", lambda prompt: "short")
     with pytest.raises(SystemExit):
         set_password.main()

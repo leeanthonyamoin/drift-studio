@@ -24,7 +24,8 @@ def configure(engine: Engine) -> None:
 
 def get_engine() -> Engine:
     if _engine is None:
-        configure(create_engine(get_settings().database_url, pool_pre_ping=True))
+        # hide_parameters: a failed query must not put names and contacts in the log.
+        configure(create_engine(get_settings().database_url, pool_pre_ping=True, hide_parameters=True))
     assert _engine is not None
     return _engine
 

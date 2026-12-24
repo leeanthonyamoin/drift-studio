@@ -10,6 +10,8 @@ export function LoginPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [askCode, setAskCode] = useState(false); // two-step login: the backend asks once the password is right
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -29,11 +31,16 @@ export function LoginPage() {
     setBusy(true);
     setError(null);
     try {
-      await authApi.login(username, password);
+      await authApi.login(username, password, code);
       setLoggedIn(true);
     } catch (err) {
+      setCode("");
+      if (err instanceof ApiError && err.status === 428) {
+        setAskCode(true);
+        return;
+      }
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
-      setPassword("");
+      if (!askCode) setPassword("");
     } finally {
       setBusy(false);
     }
@@ -59,6 +66,12 @@ export function LoginPage() {
           <label htmlFor="password">Password</label>
           <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
+        {askCode && (
+          <div className="field">
+            <label htmlFor="code">6-digit code from your authenticator app</label>
+            <input id="code" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={10} value={code} onChange={(e) => setCode(e.target.value)} required />
+          </div>
+        )}
         <button className="primary" disabled={busy}>
           {busy ? "Logging in…" : "Log in"}
         </button>

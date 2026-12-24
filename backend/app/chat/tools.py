@@ -7,14 +7,16 @@ not here comes back to it as an error, so a mismatch shows up in the chat, not a
 
 import json
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Callable
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.chat import class_booking, handoff
 from app.facts import queries
 from app.manage import announcements, bookings
+from app.models import Conversation, Lead, utcnow
 
 
 @dataclass
@@ -22,6 +24,7 @@ class ToolContext:
     db: Session
     conversation_id: str | None
     now: datetime  # studio-local, naive
+    writes: int = 0  # calls to WRITE_TOOLS so far in this turn
 
 
 Handler = Callable[[ToolContext, dict[str, Any]], dict[str, Any]]
@@ -66,6 +69,24 @@ HANDLERS: dict[str, Handler] = {
 }
 TOOL_NAMES = tuple(HANDLERS)
 
+# Tools that save something. Whatever the model is talked into, it can't fill the database.
+WRITE_TOOLS = ("book_class", "save_rental_inquiry", "handoff_to_staff")
+MAX_WRITES_PER_TURN = 4
+MAX_LEADS_PER_DAY = 20  # per visitor. Class bookings are held to one per message and the class's capacity.
+
+
+def _too_many_writes(ctx: ToolContext, name: str) -> bool:
+    ctx.writes += 1
+    if ctx.writes > MAX_WRITES_PER_TURN:
+        return True
+    conv = ctx.db.get(Conversation, ctx.conversation_id) if ctx.conversation_id else None
+    if name == "book_class" or conv is None or conv.ip_hash is None:
+        return False
+    q = select(func.count(Lead.id)).join(Conversation).where(
+        Conversation.ip_hash == conv.ip_hash, Lead.created_at > utcnow() - timedelta(days=1)
+    )
+    return (ctx.db.scalar(q) or 0) >= MAX_LEADS_PER_DAY
+
 
 def run_tool(ctx: ToolContext, name: str, args: Any) -> tuple[str, bool]:
     """Run one tool. Returns (JSON text for the tool message, is_error)."""
@@ -74,6 +95,8 @@ def run_tool(ctx: ToolContext, name: str, args: Any) -> tuple[str, bool]:
         return json.dumps({"error": f"unknown tool {name}"}), True
     if not isinstance(args, dict):
         return json.dumps({"error": "tool input must be an object"}), True
+    if name in WRITE_TOOLS and _too_many_writes(ctx, name):
+        return json.dumps({"error": "Limit reached: nothing was saved. Give the visitor the studio's contact channels instead."}), True
     try:
         result = handler(ctx, args)
     except (TypeError, ValueError, OverflowError) as exc:

@@ -23,6 +23,7 @@ services:
     environment:
       ASSISTANT_SERVICE_TOKEN: ${ASSISTANT_SERVICE_TOKEN:?missing - run docker compose with --env-file backend/.env}
     # No ports: only the backend can reach it, on the internal network.
+    mem_limit: 512m
     restart: unless-stopped
 
   backend:
@@ -39,6 +40,7 @@ services:
     # Bound to localhost only: expose it publicly through a tunnel or reverse proxy, not an open port.
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
+    mem_limit: 512m
     restart: unless-stopped
 
 volumes:

@@ -35,9 +35,14 @@ class RateLimiter:
         return ok
 
 
-def client_ip(request: Request, settings: Settings) -> str:
+def from_worker(request: Request, settings: Settings) -> bool:
+    """Whether the request came through the Cloudflare Worker."""
     sent = request.headers.get("x-proxy-token", "")
-    if settings.proxy_token and secrets.compare_digest(sent.encode(), settings.proxy_token.encode()):
+    return bool(settings.proxy_token) and secrets.compare_digest(sent.encode(), settings.proxy_token.encode())
+
+
+def client_ip(request: Request, settings: Settings) -> str:
+    if from_worker(request, settings):
         visitor = request.headers.get("x-visitor-ip")
         if visitor:
             return visitor.strip()

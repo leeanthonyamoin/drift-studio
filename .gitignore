@@ -18,6 +18,9 @@ venv/
 *.db-journal
 *.sqlite3
 
+# Database backups (scripts/backup.py)
+*.dump.gpg
+
 # Node
 node_modules/
 dist/

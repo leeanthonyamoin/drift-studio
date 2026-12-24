@@ -11,7 +11,7 @@ export const spotsText = (n: number) => `${n} ${n === 1 ? "spot" : "spots"}`;
 
 /** Book spots in one class. `onBooked` runs after a successful booking, so the page can refresh its counts. */
 export function BookClass({ c, onClose, onBooked }: { c: ScheduleClass; onClose: () => void; onBooked: () => void }) {
-  const [form, setForm] = useState({ name: "", contact: "", spots: 1 });
+  const [form, setForm] = useState({ name: "", contact: "", spots: 1, leave_empty: "" });
   const [done, setDone] = useState<ClassBooked | null>(null);
   const most = Math.min(MAX_SPOTS, c.spots_left ?? 1);
   const title = `${c.style}${c.level ? ` (${c.level})` : ""}`;
@@ -69,6 +69,10 @@ export function BookClass({ c, onClose, onBooked }: { c: ScheduleClass; onClose:
             ))}
           </select>
         </label>
+      </div>
+      {/* Only bots see and fill this in; the backend refuses the booking if they do. */}
+      <div hidden>
+        <input name="leave_empty" aria-label="Leave empty" tabIndex={-1} autoComplete="off" value={form.leave_empty} onChange={(e) => setForm({ ...form, leave_empty: e.target.value })} />
       </div>
       <p className="fine">
         Demo site: what you enter is saved for this demo only and is not a real booking. See the{" "}

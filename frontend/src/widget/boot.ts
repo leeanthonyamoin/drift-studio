@@ -24,7 +24,6 @@ export function startWidget(apiBase: string, assetBase: string): Widget {
     css,
     logoUrl: new URL("/brand/drift-mark.png", assetBase).href,
     title: "Drift Studio",
-    subtitle: "Classes · workshops · Zumba · rentals",
     greeting:
       "Hi! I'm the Drift Studio assistant. I can book a dance class for you, and help with workshops, Zumba and renting the studio for rehearsals or events. What would you like to know?",
     suggestions: ["What does Drift Studio offer?", "Classes this week", "Book a class", "Can I rent the studio for an event?", "Where is the studio?"],

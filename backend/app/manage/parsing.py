@@ -1,5 +1,6 @@
 """Turn owner form text into typed values, raising InvalidInput with a readable message."""
 
+import math
 from datetime import date, datetime, time
 
 from app.manage.errors import InvalidInput
@@ -50,6 +51,8 @@ def number(value: str | None, field: str, *, required: bool = False, minimum: fl
         parsed = float(cleaned)
     except ValueError:
         raise InvalidInput(f"{field} must be a number.") from None
+    if not math.isfinite(parsed):  # Python reads "nan" and "inf" as numbers
+        raise InvalidInput(f"{field} must be a number.")
     if parsed < minimum:
         raise InvalidInput(f"{field} must be at least {minimum:g}.")
     if integer:

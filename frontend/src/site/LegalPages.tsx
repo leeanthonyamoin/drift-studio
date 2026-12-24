@@ -3,18 +3,19 @@ import { Link } from "react-router";
 
 import { PageHead } from "./SiteLayout";
 
-/** Change this whenever the wording below changes. */
-const UPDATED = "December 25, 2026";
+/** Each page has its own date. Change one only when that page's wording changes. */
+const PRIVACY_UPDATED = "December 25, 2026";
+const TERMS_UPDATED = "December 25, 2026";
 const EMAIL = "driftstudioph@gmail.com";
 
 const Email = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
 
-function Legal({ pageKey, children }: { pageKey: string; children: ReactNode }) {
+function Legal({ pageKey, updated, children }: { pageKey: string; updated: string; children: ReactNode }) {
   return (
     <main id="main" className="page">
       <PageHead pageKey={pageKey} />
       <article className="panel legal">
-        <p className="muted">Last updated {UPDATED}</p>
+        <p className="muted">Last updated {updated}</p>
         {children}
       </article>
     </main>
@@ -24,7 +25,7 @@ function Legal({ pageKey, children }: { pageKey: string; children: ReactNode }) 
 /** What the site really stores. Check it against backend/app/models.py and src/widget when either changes. */
 export function PrivacyPage() {
   return (
-    <Legal pageKey="privacy">
+    <Legal pageKey="privacy" updated={PRIVACY_UPDATED}>
       <p>
         Drift Studio is closed. This website is a portfolio project run by Lee Anthony Amoin, who is responsible for the information described here. Please don't enter anything
         sensitive: made-up details work just as well for trying the site.
@@ -84,7 +85,7 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <Legal pageKey="terms">
+    <Legal pageKey="terms" updated={TERMS_UPDATED}>
       <p>These terms cover your use of this website. By using it, you agree to them. If you don't agree, please don't use the site.</p>
 
       <h2>This is a portfolio site</h2>

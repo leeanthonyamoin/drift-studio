@@ -1,6 +1,7 @@
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+import pyotp
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -26,6 +27,8 @@ class Settings(BaseSettings):
     admin_username: str = "admin"
     admin_password: str = ""
     owner_session_hours: float = 12
+    # Two-step login (optional): make one with scripts/totp_secret.py. Empty = password only.
+    owner_totp_secret: str = ""
     # True when served over HTTPS (production). Local dev runs on plain http.
     cookie_secure: bool = False
     # Sites allowed to send owner requests besides this one (comma-separated), e.g. the
@@ -59,6 +62,9 @@ class Settings(BaseSettings):
 
     timezone: str = "Asia/Manila"
 
+    # A Discord or Slack webhook that hears about server errors and login guessing. Empty = only logged.
+    alert_webhook_url: str = ""
+
     # The chat API. Off unless the assistant is running; the daily cap is for all visitors together.
     chat_enabled: bool = False
     chat_messages_per_day: int = 500
@@ -82,6 +88,23 @@ class Settings(BaseSettings):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    @field_validator("widget_allowed_origins", "owner_allowed_origins")
+    @classmethod
+    def _no_wildcard(cls, value: str) -> str:
+        if "*" in value:
+            raise ValueError("list each site's address; * is not allowed")
+        return value
+
+    @field_validator("owner_totp_secret")
+    @classmethod
+    def _usable_totp_secret(cls, value: str) -> str:
+        if value:
+            try:
+                pyotp.TOTP(value).now()
+            except ValueError:
+                raise ValueError("not a valid secret; make one with python -m scripts.totp_secret") from None
+        return value
 
     @field_validator("database_url")
     @classmethod

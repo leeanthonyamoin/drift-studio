@@ -52,6 +52,15 @@ export class ChatHistory {
     write(this.storage, this.key, null);
   }
 
+  /** Whether the greeting has been typed out in this tab. */
+  get greeted(): boolean {
+    return read<boolean>(this.session, `${this.key}-greeted`, false) === true;
+  }
+
+  set greeted(value: boolean) {
+    write(this.session, `${this.key}-greeted`, value ? true : null);
+  }
+
   get open(): boolean {
     return read<boolean>(this.session, `${this.key}-open`, false) === true;
   }

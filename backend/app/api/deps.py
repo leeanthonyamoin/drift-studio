@@ -1,12 +1,13 @@
 """Shared request dependencies: database session, studio clock, owner login, origin check."""
 
+from collections.abc import Iterator
 from datetime import datetime
 from urllib.parse import urlparse
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
-from app import auth
+from app import audit, auth
 from app.config import get_settings
 from app.db import get_db
 from app.models import OwnerSession
@@ -41,11 +42,17 @@ def owner_login_enabled(db: Session) -> None:
         raise HTTPException(404, "Owner login is switched off.")
 
 
-def require_owner(request: Request, db: Session = Depends(get_db)) -> OwnerSession:
+def require_owner(request: Request, db: Session = Depends(get_db)) -> Iterator[OwnerSession]:
+    """Refuses anyone without a session, and writes each change that worked to the audit log."""
     owner_login_enabled(db)
     session = auth.session_for(db, request.cookies.get(SESSION_COOKIE))
     if session is None:
         raise HTTPException(401, "Please log in.")
-    if request.method not in SAFE_METHODS:
-        check_origin(request)
-    return session
+    username = session.username
+    if request.method in SAFE_METHODS:
+        yield session
+        return
+    check_origin(request)
+    yield session  # a refused or failed change raises here, so it is not recorded
+    audit.add(db, username, f"{request.method} {request.url.path}")
+    db.commit()

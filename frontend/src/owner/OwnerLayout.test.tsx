@@ -55,6 +55,31 @@ test("no session shows the login form; logging in opens the screen", async () =>
   expect(fetch.mock.calls.some(([url]) => url === "/api/v1/auth/login")).toBe(true);
 });
 
+test("two-step login asks for the code after the password", async () => {
+  let loggedIn = false;
+  mockApi({
+    "GET /auth/me": () => (loggedIn ? { body: { username: "admin" } } : { status: 401, body: { detail: "Please log in." } }),
+    "POST /auth/login": (init) => {
+      const { code } = JSON.parse(String(init?.body));
+      if (!code) return { status: 428, body: { detail: "Enter the 6-digit code." } };
+      if (code !== "123456") return { status: 401, body: { detail: "That code didn't work." } };
+      loggedIn = true;
+      return { body: { username: "admin" } };
+    },
+  });
+  show();
+  const user = userEvent.setup();
+  await user.type(await screen.findByLabelText("Password"), "right");
+  expect(screen.queryByLabelText(/6-digit code/)).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+  await user.type(await screen.findByLabelText(/6-digit code/), "000000");
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("That code didn't work.");
+  await user.type(screen.getByLabelText(/6-digit code/), "123456"); // the password is still filled in
+  await user.click(screen.getByRole("button", { name: "Log in" }));
+  expect(await screen.findByText("Signed in as admin")).toBeInTheDocument();
+});
+
 test("an existing session goes straight in, and failed actions flash an error", async () => {
   mockApi({ "GET /auth/me": { body: { username: "admin" } } });
   show();

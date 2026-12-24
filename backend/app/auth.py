@@ -8,9 +8,11 @@ import secrets
 import threading
 from datetime import timedelta
 
+import pyotp
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app import audit
 from app.config import Settings
 from app.models import OwnerAccount, OwnerSession, utcnow
 
@@ -45,6 +47,7 @@ def set_account(db: Session, username: str, password: str) -> None:
     db.execute(delete(OwnerAccount))
     db.execute(delete(OwnerSession))
     db.add(OwnerAccount(username=username, password_hash=hash_password(password)))
+    audit.add(db, username, "password changed")
     db.commit()
 
 
@@ -64,6 +67,21 @@ def check_password(db: Session, username: str, password: str) -> bool:
     # Always check the password too, so a wrong username takes as long as a wrong password.
     ok_pass = _matches(password, row.password_hash)
     return secrets.compare_digest(username.encode(), row.username.encode()) and ok_pass
+
+
+_last_code = ""
+_code_lock = threading.Lock()
+
+
+def check_code(secret: str, code: str) -> bool:
+    """A 6-digit authenticator code, from now or 30 seconds either side. Each works once."""
+    global _last_code
+    code = code.replace(" ", "")
+    with _code_lock:
+        if code == _last_code or not pyotp.TOTP(secret).verify(code, valid_window=1):
+            return False
+        _last_code = code
+    return True
 
 
 def start_session(db: Session, settings: Settings, username: str) -> str:

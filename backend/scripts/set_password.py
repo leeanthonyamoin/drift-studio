@@ -8,12 +8,28 @@ Everyone who was logged in has to log in again.
 
 import argparse
 import getpass
+import hashlib
+
+import httpx
 
 from app import auth
 from app.config import get_settings
 from app.db import init_db, session_factory
 
 MIN_LENGTH = 8
+
+
+def times_leaked(password: str) -> int:
+    """How often the password is in known leaks. Only 5 characters of its hash are sent (haveibeenpwned.com)."""
+    digest = hashlib.sha1(password.encode()).hexdigest().upper()
+    try:
+        res = httpx.get(f"https://api.pwnedpasswords.com/range/{digest[:5]}", headers={"Add-Padding": "true"}, timeout=10)
+        res.raise_for_status()
+    except httpx.HTTPError:
+        print("Couldn't check the password against known leaks; carrying on without.")
+        return 0
+    found = dict(line.split(":") for line in res.text.split())
+    return int(found.get(digest[5:], 0))
 
 
 def main() -> None:
@@ -23,6 +39,8 @@ def main() -> None:
     password = getpass.getpass("New password: ")
     if len(password) < MIN_LENGTH:
         raise SystemExit(f"Use at least {MIN_LENGTH} characters. Nothing was changed.")
+    if times_leaked(password):
+        raise SystemExit("That password has appeared in a data leak, so it is easy to guess. Nothing was changed.")
     if getpass.getpass("Again: ") != password:
         raise SystemExit("The two passwords don't match. Nothing was changed.")
     init_db()

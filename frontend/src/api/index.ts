@@ -53,7 +53,7 @@ export const publicApi = {
 };
 
 export const authApi = {
-  login: (username: string, password: string) => post<Owner>("/auth/login", { username, password }),
+  login: (username: string, password: string, code = "") => post<Owner>("/auth/login", { username, password, code }),
   logout: () => post<void>("/auth/logout"),
   me: () => get<Owner>("/auth/me"),
 };

@@ -53,6 +53,14 @@ test("a sleeping or unset backend gets a readable message", async () => {
   expect((await (await worker.fetch(request(), {})).json()).detail).toMatch(/isn't connected/);
 });
 
+test("anything outside /api is a 404 and never reaches the backend", async () => {
+  const fetch = upstream(() => Response.json({}));
+  for (const path of ["/.env", "/.git/config", "/backup.zip"]) {
+    expect((await worker.fetch(new Request(`https://site.example${path}`), ENV)).status).toBe(404);
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 test("the API's own errors pass through", async () => {
   upstream(() => Response.json({ detail: "Database is down." }, { status: 503 }));
   const res = await worker.fetch(new Request("https://site.example/api/v1/public/home"), ENV);

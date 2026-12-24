@@ -738,6 +738,12 @@ export interface components {
              * @default 1
              */
             spots: number;
+            /**
+             * Leave Empty
+             * @description Must stay empty
+             * @default
+             */
+            leave_empty: string;
         };
         /** ClassBookingOut */
         ClassBookingOut: {
@@ -1056,6 +1062,11 @@ export interface components {
             username: string;
             /** Password */
             password: string;
+            /**
+             * Code
+             * @default
+             */
+            code: string;
         };
         /** OwnerClassBookingIn */
         OwnerClassBookingIn: {

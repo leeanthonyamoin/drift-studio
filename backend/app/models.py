@@ -287,6 +287,16 @@ class OwnerSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
+class AuditEvent(Base):
+    """One owner change or login attempt: who, what and when. Never what was typed."""
+
+    __tablename__ = "audit_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    username: Mapped[str | None] = mapped_column(String(100))
+    action: Mapped[str] = mapped_column(String(200))  # "login", "login failed", "password changed" or "DELETE /api/v1/owner/leads/4"
+
+
 class RateHit(Base):
     """One counted request, for rate limits. The key is a salted hash."""
 

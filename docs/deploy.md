@@ -32,6 +32,8 @@ Push the repo to GitHub first. Then make up one long random string for `PROXY_TO
 | `OWNER_ALLOWED_ORIGINS` | `https://example.com` for now; step 4 changes it |
 | `PROXY_TOKEN` | Your random string (32+ characters) |
 
+`OWNER_TOTP_SECRET` and `ALERT_WEBHOOK_URL` can stay empty; see [extra protection](#extra-protection-recommended).
+
 The backend refuses to start if one of these is unsafe; its log says which.
 
 3. When it's live, open `https://<your-backend>.onrender.com/healthz`. It answers `{"status":"ok"}`.
@@ -49,7 +51,7 @@ Don't create a Render Postgres database: the free one expires after 30 days.
 | `BACKEND_URL` | Text | `https://<your-backend>.onrender.com` |
 | `PROXY_TOKEN` | Secret | The same random string as on Render |
 
-These are the running Worker's settings, not the build's.
+These are the running Worker's settings, not the build's. With `PROXY_TOKEN` set on Render, the backend refuses API requests that don't come through the Worker, so a missing or different value here makes every page say "Please use the website."
 
 ## 4. Connect the two
 
@@ -95,6 +97,32 @@ $env:DATABASE_URL = "<Neon's connection string>"
 ```
 
 It asks for the new password and logs out every open session. Close that terminal afterwards, so later commands don't reach the live database.
+
+## Extra protection (recommended)
+
+**Two-step login.** In `backend`, run `.venv\Scripts\python -m scripts.totp_secret`. Add the key to an authenticator app, then set it as `OWNER_TOTP_SECRET` on Render.
+
+**Alerts.** Make a webhook in a Discord channel (**Edit channel > Integrations**) or in Slack, and set its address as `ALERT_WEBHOOK_URL` on Render. It hears about server errors and repeated failed logins, at most once every 15 minutes each, with no visitor details.
+
+**Backups.** Neon's free plan only goes back 6 hours. With Docker running, `scripts/backup.py` saves an encrypted copy on your computer, test-restores it, and deletes copies older than 30 days. Create `backend\.env.backup` (git ignores it):
+
+```
+BACKUP_DATABASE_URL=<Neon's connection string>
+BACKUP_PASSPHRASE=<20 or more random characters, also saved in your password manager>
+```
+
+Try it in `backend`:
+
+```powershell
+.venv\Scripts\python -m scripts.backup --to "$HOME\Backups\drift-studio"
+```
+
+Then run it every night at 8 PM (the computer must be on, with Docker running):
+
+```powershell
+$run = New-ScheduledTaskAction -Execute "$PWD\.venv\Scripts\python.exe" -Argument "-m scripts.backup --to `"$HOME\Backups\drift-studio`"" -WorkingDirectory "$PWD"
+Register-ScheduledTask -TaskName "Drift Studio backup" -Action $run -Trigger (New-ScheduledTaskTrigger -Daily -At 8pm)
+```
 
 ## Good to know
 

@@ -92,7 +92,7 @@ test("booking a class: the pop-up saves the spots and the list shows what is lef
 
   expect(await screen.findByRole("dialog", { name: "Your spot is saved" })).toHaveTextContent("#12");
   const post = fetch.mock.calls.find(([, init]) => init?.method === "POST");
-  expect(JSON.parse(String(post?.[1]?.body))).toEqual({ name: "Ana", contact: "@ana", spots: 2 });
+  expect(JSON.parse(String(post?.[1]?.body))).toEqual({ name: "Ana", contact: "@ana", spots: 2, leave_empty: "" });
   await user.click(screen.getByRole("button", { name: "Done" }));
   expect(screen.getAllByText(/Full/)).toHaveLength(2);
 });

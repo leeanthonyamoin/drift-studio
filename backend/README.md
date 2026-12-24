@@ -21,7 +21,7 @@ Everything lives under `/api/v1`. The OpenAPI schema is at `/api/v1/openapi.json
 | Public | `GET /public/home`, `/classes`, `/contact`, `/rental`, `/faqs` | Anyone |
 | Class booking | `POST /public/classes/{id}/bookings` `{name, contact, spots}` | Anyone (rate limited) |
 | Chat | `POST /chat` `{message, conversation_id?}` → `{conversation_id, reply}` | Anyone (rate limited; 404 unless `CHAT_ENABLED=true`) |
-| Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` | Owner |
+| Auth | `POST /auth/login` `{username, password, code?}`, `POST /auth/logout`, `GET /auth/me` | Owner |
 | Owner | `/owner/summary`, `/leads`, `/conversations`, `/classes`, `/coaches`, `/class-bookings`, `/bookings`, `/studio`, `/faqs`, `/announcements`, `/data-health`, `/sync`, `/embed` | Owner (cookie) |
 
 Owner input that can't be saved comes back as `422` with a `detail` message written for the owner to read.
@@ -36,6 +36,10 @@ The account is made on the first start from `ADMIN_USERNAME` / `ADMIN_PASSWORD` 
 .venv\Scripts\python -m scripts.set_password
 docker compose --env-file backend/.env exec backend python -m scripts.set_password   # with Docker, from the repo's root
 ```
+
+For two-step login, run `python -m scripts.totp_secret`, add the key to an authenticator app and set it as `OWNER_TOTP_SECRET`. The login page then asks for a 6-digit code after the password. If the phone is lost, empty the setting.
+
+Every owner change, login and failed login is written to the `audit_events` table (who, what, when; kept for a year).
 
 In development the frontend reaches `/api` through Vite's proxy, so the cookie stays same-site.
 
@@ -94,6 +98,15 @@ copy .env.example .env
 Then open http://127.0.0.1:8000/api/docs. Set `ADMIN_PASSWORD` in `.env` before the first start to use the owner routes. Chat needs `CHAT_ENABLED=true` and the assistant running on port 8001 with the same `ASSISTANT_SERVICE_TOKEN`.
 
 To run it with Postgres and the assistant in Docker, see the [main README](../README.md#run-it-with-docker).
+
+## Requests about personal data
+
+To export or delete what is stored about one person, set `DATABASE_URL` to the live database and run:
+
+```powershell
+.venv\Scripts\python -m scripts.person_data "their contact"            # prints it
+.venv\Scripts\python -m scripts.person_data "their contact" --delete   # prints it, asks, then deletes it
+```
 
 ## Python packages
 
