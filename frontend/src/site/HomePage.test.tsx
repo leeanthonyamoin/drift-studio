@@ -49,7 +49,7 @@ test("the statement section has the tagline and the offerings; the photo links t
   const statement = screen.getByRole("region", { name: "What we do" });
   expect(await within(statement).findByText(HOME.tagline)).toBeInTheDocument();
   const offers = within(statement).getByRole("list", { name: "What the studio offers" });
-  expect(within(offers).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["01Dance classes", "02Zumba"]);
+  expect(within(offers).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Dance classes", "Zumba"]);
   expect(screen.getByRole("img", { name: /dance hall in the evening/ })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /See rental rates/ })).toHaveAttribute("href", "/rental");
   expect(screen.getByRole("status")).toHaveTextContent("Holiday hours on Dec 24.");

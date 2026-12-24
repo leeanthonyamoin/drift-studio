@@ -4,7 +4,6 @@ import { Link } from "react-router";
 import { publicApi } from "../api";
 import { scrollToSection } from "../lib/scroll";
 import { useLoad } from "../lib/useLoad";
-import { useReveal } from "../lib/useReveal";
 import { Icon, type IconName } from "./Icon";
 
 /** The two round buttons in the hero. Contact and FAQs stay in the top bar and the footer. */
@@ -15,9 +14,6 @@ const HERO_LINKS: { href: string; label: string; icon: IconName }[] = [
 
 export function HomePage() {
   const { data } = useLoad(publicApi.home);
-  const statement = useReveal<HTMLElement>();
-  const about = useReveal<HTMLElement>();
-  const studio = useReveal<HTMLElement>();
   useEffect(() => {
     document.title = "Drift Studio";
   }, []);
@@ -58,7 +54,7 @@ export function HomePage() {
             scrollToSection("statement");
           }}
         >
-          <span />
+          <Icon name="chevron" size={28} />
         </a>
       </section>
 
@@ -75,48 +71,43 @@ export function HomePage() {
         </div>
       )}
 
-      {/* 2. What Drift is: the tagline and the offerings, revealed as you scroll. */}
-      <section id="statement" className="statement" ref={statement} aria-label="What we do">
+      {/* 2. What Drift is: the tagline and the offerings. */}
+      <section id="statement" className="statement" aria-label="What we do">
         <div className="statement-inner">
-          {data?.tagline && <p className="statement-line reveal">{data.tagline}</p>}
+          {data?.tagline && <p className="statement-line">{data.tagline}</p>}
           {!!data?.offerings.length && (
-            <ol className="offer-list" role="list" aria-label="What the studio offers">
-              {data.offerings.map((o, i) => (
-                <li key={o} className="reveal" style={{ transitionDelay: `${0.12 + i * 0.08}s` }}>
-                  <span className="offer-num">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="offer-name">{o}</span>
-                </li>
+            <ul className="offer-list" role="list" aria-label="What the studio offers">
+              {data.offerings.map((o) => (
+                <li key={o}>{o}</li>
               ))}
-            </ol>
+            </ul>
           )}
         </div>
       </section>
 
       {/* 3. About: the studio in its own words (Studio > About the studio > Description). */}
-      <section id="about" className="about" ref={about} aria-labelledby="about-title">
-        <div className="about-copy reveal">
-          <p className="studio-eyebrow">About</p>
+      <section id="about" className="about" aria-labelledby="about-title">
+        <div className="about-copy">
           <h2 id="about-title">About Drift Studio</h2>
           {data?.description && <p className="about-text">{data.description}</p>}
           <Link className="studio-link" to="/about">
-            Read our story <Icon name="arrow" size={18} />
+            Read our story
           </Link>
         </div>
-        <figure className="studio-frame reveal" style={{ transitionDelay: ".12s" }}>
+        <figure className="studio-frame">
           <img src="/photos/gallery/sign-and-speakers.jpg" width={800} height={600} loading="lazy" alt="The lit Drift Studio sign with the speakers beside the mirror wall." />
         </figure>
       </section>
 
       {/* 4. The room itself. */}
-      <section className="studio-shot" ref={studio} aria-labelledby="studio-title">
-        <figure className="studio-frame reveal">
+      <section className="studio-shot" aria-labelledby="studio-title">
+        <figure className="studio-frame">
           <img src="/photos/gallery/hall-evening.jpg" width={800} height={600} loading="lazy" alt="The Drift Studio dance hall in the evening, with dimmed lights and spotlights on the sign." />
         </figure>
-        <div className="studio-copy reveal" style={{ transitionDelay: ".12s" }}>
-          <p className="studio-eyebrow">The studio</p>
+        <div className="studio-copy">
           <h2 id="studio-title">The dance hall</h2>
           <Link className="studio-link" to="/rental">
-            See rental rates and photos <Icon name="arrow" size={18} />
+            See rental rates and photos
           </Link>
         </div>
       </section>

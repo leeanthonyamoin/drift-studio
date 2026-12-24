@@ -27,7 +27,7 @@ export function SiteFooter() {
         </div>
 
         <nav className="foot-col" aria-label="Footer">
-          <h2>Explore</h2>
+          <h2>Pages</h2>
           <ul role="list">
             <li><Link to="/">Home</Link></li>
             {PAGES.map((p) => (
@@ -39,7 +39,7 @@ export function SiteFooter() {
         </nav>
 
         <div className="foot-col">
-          <h2>Connect</h2>
+          <h2>Contact</h2>
           <ul role="list">
             {social.map(([name, url]) => (
               <li key={name}>
@@ -52,7 +52,7 @@ export function SiteFooter() {
         </div>
 
         <div className="foot-col">
-          <h2>Visit</h2>
+          <h2>Address</h2>
           {data?.address ? (
             <address>
               {data.address}
@@ -63,7 +63,7 @@ export function SiteFooter() {
             <p className="foot-muted">The address isn't confirmed yet.</p>
           )}
           <Link className="foot-more" to="/contact">
-            Directions and contact <Icon name="arrow" size={16} />
+            Directions and contact
           </Link>
         </div>
       </div>

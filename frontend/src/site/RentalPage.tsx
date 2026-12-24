@@ -100,10 +100,7 @@ export function RentalPage() {
                 <h2>What's included</h2>
                 <ul className="checks" role="list">
                   {data.inclusions.map((i) => (
-                    <li key={i}>
-                      <Icon name="check" size={18} />
-                      {i}
-                    </li>
+                    <li key={i}>{i}</li>
                   ))}
                 </ul>
               </section>
