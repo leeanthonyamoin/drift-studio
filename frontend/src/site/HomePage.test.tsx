@@ -1,5 +1,4 @@
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 
 import { mockApi } from "../test/fetch";
@@ -33,7 +32,7 @@ const CONTACT = {
   unknown: [],
 };
 
-test("hero is just the wordmark and two round buttons: Classes and Rental", async () => {
+test("hero is just the photo and two buttons: Classes and Rental", async () => {
   mockApi({ "GET /public/home": { body: HOME } });
   render(<MemoryRouter><HomePage /></MemoryRouter>);
   const hero = screen.getByRole("region", { name: "Drift Studio" });
@@ -55,18 +54,12 @@ test("the statement section has the tagline and the offerings; the photo links t
   expect(screen.getByRole("status")).toHaveTextContent("Holiday hours on Dec 24.");
 });
 
-test("the hero's arrow glides down, and the About section leads to the About page", async () => {
+test("the About section leads to the About page", async () => {
   mockApi({ "GET /public/home": { body: HOME } });
-  const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
   render(<MemoryRouter><HomePage /></MemoryRouter>);
   const about = screen.getByRole("region", { name: "About Drift Studio" });
   expect(await within(about).findByText("A place to grow skills.")).toBeInTheDocument();
   expect(within(about).getByRole("link", { name: "Read our story" })).toHaveAttribute("href", "/about");
-
-  await userEvent.click(screen.getByRole("link", { name: "Scroll down" }));
-  expect(scroll).toHaveBeenLastCalledWith({ behavior: "smooth" });
-  expect(scroll.mock.contexts[0]).toBe(screen.getByRole("region", { name: "What we do" }));
-  scroll.mockRestore();
 });
 
 test("contact has Google Maps and Waze links, and the socials as icons", async () => {

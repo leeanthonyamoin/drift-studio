@@ -81,7 +81,7 @@ export function SiteLayout() {
       </aside>
       <header className={headerClass}>
         <Link className="brand" to="/" aria-label="Drift Studio home">
-          <img src="/brand/drift-mark-light.png" alt="" width={40} height={31} />
+          <img src="/brand/drift-wordmark-light.png" alt="" width={132} height={41} />
         </Link>
         <nav className="nav" aria-label="Studio pages">
           <NavLink to="/" end>

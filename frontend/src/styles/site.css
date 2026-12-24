@@ -68,7 +68,7 @@ h1, h2, h3 { margin: 0; font-family: var(--display); text-transform: uppercase; 
 .topbar.is-clear { background: transparent; backdrop-filter: none; }
 .topbar.is-clear .nav a { color: #f4f4f2; }
 .brand { display: flex; align-items: center; min-height: 44px; }
-.brand img { display: block; height: 28px; width: auto; }
+.brand img { display: block; width: 132px; height: auto; }
 .nav { display: flex; justify-self: end; max-width: 100%; gap: 4px clamp(8px, 2vw, 24px); overflow-x: auto; scrollbar-width: none; }
 .nav a {
   padding: 10px 2px;
@@ -83,6 +83,7 @@ h1, h2, h3 { margin: 0; font-family: var(--display); text-transform: uppercase; 
 }
 .nav a:hover { color: #fff; }
 .nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--orange); }
+@media (max-width: 759px) { .brand img { width: 92px; } }
 @media (max-width: 480px) { .topbar { gap: 20px; } }
 
 main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(24px, 4vw, 40px) clamp(16px, 4vw, 32px) 120px; }
@@ -122,7 +123,7 @@ main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(2
 }
 @media (max-width: 420px) { .foot-inner { grid-template-columns: 1fr; } }
 
-/* Home, top to bottom: a clean hero (photo, wordmark, two round buttons), the tagline
+/* Home, top to bottom: a clean hero (photo and two buttons), the tagline
    and offerings, about, one photo of the hall, then the footer. */
 main.home { max-width: none; padding: 0; }
 
@@ -130,34 +131,31 @@ main.home { max-width: none; padding: 0; }
 .hero {
   position: relative;
   display: grid;
-  place-items: center;
+  place-items: end center;
   min-height: calc(100svh - var(--banner));
   overflow: hidden;
   background: #121211;
   isolation: isolate;
 }
-.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 58%; z-index: -2; }
-.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(10, 10, 9, .55), transparent 180px), radial-gradient(ellipse 70% 60% at 50% 50%, rgba(10, 10, 9, .35), rgba(10, 10, 9, .72)); }
-.hero-inner { display: flex; flex-direction: column; align-items: center; gap: clamp(36px, 6vh, 56px); padding: 64px 20px 96px; text-align: center; }
-.hero-logo { margin: 0; }
-.hero-logo img { display: block; width: min(620px, 80vw); height: auto; }
-.hero-links { display: flex; gap: clamp(20px, 4vw, 44px); }
-.orb {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  width: clamp(104px, 12vw, 128px); aspect-ratio: 1; border-radius: 50%;
-  color: #fff; text-decoration: none;
-  border: 1.5px solid rgba(255, 255, 255, .45);
-  background: rgba(10, 10, 9, .45);
-  font: 700 15px/1 var(--display); letter-spacing: .06em; text-transform: uppercase;
-  transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 45%; z-index: -2; }
+/* Shade only where white text sits: the top bar and the buttons. */
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(10, 10, 9, .62), transparent 200px), linear-gradient(to top, rgba(10, 10, 9, .72), rgba(10, 10, 9, .08) 50%); }
+.hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding: 0 clamp(16px, 4vw, 32px) 88px; } /* room for "Back to owner" below */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 168px; height: 54px; padding: 0 34px;
+  border: 1.5px solid #fff; border-radius: 999px;
+  color: #fff; font: 600 18px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; /* same lettering as the menu */
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
 }
-.orb .icon { opacity: .9; }
 @media (hover: hover) {
-  .orb:hover { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
+  .pill:hover { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
 }
-.orb:focus-visible { outline-offset: 5px; }
-.hero-scroll { position: absolute; left: 50%; bottom: 20px; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; color: #fff; }
-@media (max-width: 759px) { .hero-photo { object-position: 22% 58%; } }
+.pill:active { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
+@media (max-width: 759px) {
+  .hero-photo { object-position: 56% 58%; }
+  .pill { min-width: 140px; height: 50px; padding: 0 24px; }
+}
 
 /* 2. Statement */
 .statement { padding: clamp(56px, 8vw, 96px) clamp(20px, 4vw, 32px); }

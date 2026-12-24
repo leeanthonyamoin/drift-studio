@@ -2,14 +2,13 @@ import { useEffect } from "react";
 import { Link } from "react-router";
 
 import { publicApi } from "../api";
-import { scrollToSection } from "../lib/scroll";
 import { useLoad } from "../lib/useLoad";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 
-/** The two round buttons in the hero. Contact and FAQs stay in the top bar and the footer. */
-const HERO_LINKS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/classes", label: "Classes", icon: "calendar" },
-  { href: "/rental", label: "Rental", icon: "store" },
+/** The two buttons in the hero. Contact and FAQs stay in the top bar and the footer. */
+const HERO_LINKS = [
+  { href: "/classes", label: "Classes" },
+  { href: "/rental", label: "Rental" },
 ];
 
 export function HomePage() {
@@ -20,7 +19,7 @@ export function HomePage() {
 
   return (
     <main id="main" className="home">
-      {/* 1. Hero: the hall, the wordmark and two round buttons. Nothing else. */}
+      {/* 1. Hero: the hall and two buttons. The logo is in the top bar. */}
       <section className="hero" aria-labelledby="hero-title">
         <img
           className="hero-photo"
@@ -32,30 +31,16 @@ export function HomePage() {
           alt=""
           fetchPriority="high"
         />
-        <div className="hero-inner">
-          <h1 id="hero-title" className="hero-logo">
-            <img src="/brand/drift-wordmark-light.png" alt="Drift Studio" width={960} height={299} />
-          </h1>
-          <nav className="hero-links" aria-label="Start here">
-            {HERO_LINKS.map((l) => (
-              <Link key={l.href} className="orb" to={l.href}>
-                <Icon name={l.icon} size={22} />
-                <span>{l.label}</span>
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <a
-          className="hero-scroll"
-          href="#statement"
-          aria-label="Scroll down"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToSection("statement");
-          }}
-        >
-          <Icon name="chevron" size={28} />
-        </a>
+        <h1 id="hero-title" className="sr-only">
+          Drift Studio
+        </h1>
+        <nav className="hero-links" aria-label="Start here">
+          {HERO_LINKS.map((l) => (
+            <Link key={l.href} className="pill" to={l.href}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       </section>
 
       {!!data?.announcements.length && (
@@ -72,7 +57,7 @@ export function HomePage() {
       )}
 
       {/* 2. What Drift is: the tagline and the offerings. */}
-      <section id="statement" className="statement" aria-label="What we do">
+      <section className="statement" aria-label="What we do">
         <div className="statement-inner">
           {data?.tagline && <p className="statement-line">{data.tagline}</p>}
           {!!data?.offerings.length && (
