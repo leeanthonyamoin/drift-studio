@@ -45,7 +45,7 @@
       }
     ],
     "website": "https://driftstudioph.bio.link/",
-    "studio_hours": "TODO_VERIFY"
+    "studio_hours": "8:00 AM to 10:00 PM, every day"
   },
   "location": {
     "address": "Brgy. 3 Manila East, Compound Don Hilario Cruz Ave, Taytay, 1920 Rizal",
@@ -53,9 +53,9 @@
     "map_search": "Search \"Drift Studio PH\" on Google Maps, or pin \"Holidays Shopping and Live Studio\" or \"Holidayscafe\".",
     "map_url": "https://www.google.com/maps/search/?api=1&query=Drift%20Studio%20PH%20Taytay%20Rizal",
     "waze_url": "https://waze.com/ul?ll=14.5560881%2C121.1344807&navigate=yes",
-    "landmarks": "TODO_VERIFY",
-    "parking": "TODO_VERIFY",
-    "commute_directions": "TODO_VERIFY"
+    "landmarks": "Near Taytay Tiangge.",
+    "parking": "Yes, there is free parking.",
+    "commute_directions": "Take a jeepney or tricycle. TNVS (ride-hailing) is sometimes available too."
   },
   "contact": {
     "phone": "0900 123 4567",
@@ -74,19 +74,26 @@
     "schedule_page_url": "TODO_VERIFY",
     "styles_offered": "Dance classes across levels (Beginner, Intermediate, Advance), dance workshops, and Zumba. See search_classes for the schedule.",
     "how_to_book": "On this website's Classes page: pick a class, tap Book, then enter your name, a contact and how many spots you need. Each class shows how many spots are left.",
-    "payment_methods": "TODO_VERIFY",
-    "packages_or_memberships": "TODO_VERIFY",
-    "cancellation_policy": "TODO_VERIFY",
-    "late_policy": "TODO_VERIFY",
-    "age_requirements": "TODO_VERIFY",
-    "dress_code": "TODO_VERIFY",
-    "walk_ins": "TODO_VERIFY"
+    "payment_methods": "Cash, GCash and bank transfer.",
+    "packages_or_memberships": "None at the moment.",
+    "cancellation_policy": "Cancel before the day of the class and your payment moves to the next class you attend. Same-day cancellations are not refundable.",
+    "late_policy": "There is no set rule for arriving late.",
+    "age_requirements": "No age limit. Kids, teens and adults are welcome.",
+    "dress_code": "Any comfortable clothes you can move in.",
+    "walk_ins": "Yes, walk-ins are welcome while there are spots left."
   },
   "venues": [
     {
       "id": "drift-studio",
       "name": "Drift Studio",
       "address": "2nd floor of the Holidays Shopping Studio & Live Studio Building, Brgy. 3 Manila East, Compound Don Hilario Cruz Ave, Taytay, 1920 Rizal",
+      "hours": {
+        "open": "08:00",
+        "close": "22:00",
+        "days": "Every day"
+      },
+      "minimum_booking_hours": 1,
+      "minimum_notice_hours": 0,
       "booking_url": "TODO_VERIFY",
       "spaces": [
         {
@@ -122,7 +129,7 @@
           "rate_php_per_hour": 1499
         }
       ],
-      "spaces_note": "One 120 sqm dance hall, priced by use (rates sheet). Each entry is the same room. Social events have no listed rate: they are quoted on inquiry. Still missing: venue hours, minimum_booking_hours, minimum_notice_hours.",
+      "spaces_note": "One 120 sqm dance hall, priced by use (rates sheet). Each entry is the same room. Social events have no listed rate: they are quoted on inquiry.",
       "sound_system": "JBL PartyBox 320 speaker",
       "mirrors": "Wall of 4 ft x 8 ft mirror panels (8 ft high, about 25 ft long)",
       "uses": "Rehearsals, workshops, photo and video shoots, dance events and social events"
@@ -136,17 +143,18 @@
     "events": "Dance events (workshops, battles and performances with an audience) are PHP 1,499 per hour. Social events (receptions, parties, private events, meetings, seminars and corporate functions) are quoted on inquiry; packages and promos are available. Message Drift Studio on its Facebook page to inquire.",
     "short_notice": "TODO_VERIFY",
     "payment": "TODO_VERIFY",
-    "payment_methods": "TODO_VERIFY",
+    "payment_methods": "Cash, GCash and bank transfer.",
     "cancellation": [],
     "rescheduling": [],
     "studio_use": [
       "Ideal for 20 to 30 people. Maximum capacity is 30 people.",
       "Over the limit: PHP 25 per extra person per hour.",
-      "Photo and video shoots: equipment is not included."
+      "Photo and video shoots: equipment is not included.",
+      "Food and drinks are allowed. Please clean up right after."
     ],
     "revocation": "TODO_VERIFY",
-    "security_deposit": "TODO_VERIFY",
-    "cleaning_fee": "TODO_VERIFY",
+    "security_deposit": "None",
+    "cleaning_fee": "None",
     "inclusions": [
       "120 sqm studio space",
       "Air-conditioned studio",
@@ -191,22 +199,22 @@
     {
       "id": "how-to-rent",
       "question": "How do I rent the studio for a rehearsal or event?",
-      "answer": "TODO_VERIFY"
+      "answer": "Ask the assistant in this website's chat. Share your date, start time, number of hours, number of people and purpose, plus your name and contact. You can book any time, depending on whether the date is available. The studio contacts you to confirm."
     },
     {
       "id": "food-drinks",
       "question": "Can we bring food or drinks into the studio?",
-      "answer": "TODO_VERIFY"
+      "answer": "Yes, as long as you clean up right after."
     },
     {
       "id": "parking",
       "question": "Is there parking?",
-      "answer": "TODO_VERIFY"
+      "answer": "Yes, there is free parking."
     },
     {
       "id": "dress-code",
       "question": "What should I wear to class?",
-      "answer": "TODO_VERIFY"
+      "answer": "Any comfortable clothes you can move in."
     },
     {
       "id": "first-timers",
@@ -216,13 +224,33 @@
     {
       "id": "refunds-classes",
       "question": "Can I get a refund for a class?",
-      "answer": "TODO_VERIFY",
+      "answer": "Cancel before the day of the class and your payment moves to the next class you attend. Same-day cancellations are not refundable.",
       "handoff": "refund"
     },
     {
       "id": "payment-methods",
       "question": "What payment methods do you accept?",
-      "answer": "TODO_VERIFY"
+      "answer": "Cash, GCash and bank transfer."
+    },
+    {
+      "id": "opening-hours",
+      "question": "What time is the studio open?",
+      "answer": "8:00 AM to 10:00 PM, every day."
+    },
+    {
+      "id": "walk-ins",
+      "question": "Do you accept walk-ins?",
+      "answer": "Yes, walk-ins are welcome while there are spots left in the class."
+    },
+    {
+      "id": "age-limit",
+      "question": "Is there an age limit for classes?",
+      "answer": "No. Kids, teens and adults are welcome."
+    },
+    {
+      "id": "commute",
+      "question": "How do I get to the studio?",
+      "answer": "Drift Studio is near Taytay Tiangge. Take a jeepney or tricycle. TNVS (ride-hailing) is sometimes available too."
     }
   ]
 }

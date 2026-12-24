@@ -47,14 +47,16 @@ def get_studio_info(db: Session, topic: str) -> dict[str, Any]:
     if topic == "hours":
         known, unknown, _ = _facts(db, "studio.")
         venues = db.scalars(select(Venue).order_by(Venue.id)).all()
+        opening = known.get("studio_hours")
         return {
             "facts": {
+                **({"studio_hours": opening} if opening else {}),
                 "rental_hours": [
                     {"venue": v.name, "open": v.open_time, "close": v.close_time, "days": v.days} for v in venues
                 ]
             },
-            "unknown": [k for k in unknown if k == "studio_hours"] + ["front_desk_and_class_hours"],
-            "note": "Class times are listed per class (use search_classes). Only rental hours are published.",
+            "unknown": [] if opening else ["studio_hours", "front_desk_and_class_hours"],
+            "note": "Class times are listed per class (use search_classes).",
         }
     if topic == "class_booking":
         known, unknown, src = _facts(db, "classes.")
@@ -131,7 +133,7 @@ def search_classes(
         "truncated": len(rows) > MAX_CLASSES_RETURNED,
         "price_range_php": {"min": min(prices), "max": max(prices)} if prices else None,
         "schedule_page_url": None,
-        "unknown": (["spots_left"] if any(r.capacity is None for r in shown) else []) + ["packages_or_memberships", "discounts"],
+        "unknown": (["spots_left"] if any(r.capacity is None for r in shown) else []) + ["discounts"],
         "note": (
             "spots_left is live: how many spots of the capacity are still open right now (0 = full, null = not known). "
             "Visitors book a class themselves with the Book button on this website's Classes page; you can't book for them. "
@@ -270,8 +272,8 @@ def get_rental_policies(db: Session, topic: str | None = None) -> dict[str, Any]
     for p in db.scalars(q):
         grouped.setdefault(p.topic, []).append(p.body)
         source = source or p.source_url
-    unknown = [r.key.removeprefix("rental.") for r in db.scalars(select(StudioFact).where(StudioFact.key.startswith("rental."))) if not r.verified]
-    return {"policies": grouped, "applies_to": "all Drift Studio Spaces", "source": source, "unknown": unknown}
+    known, unknown, _ = _facts(db, "rental.")
+    return {"policies": grouped, "facts": known, "applies_to": "all Drift Studio Spaces", "source": source, "unknown": unknown}
 
 
 def get_faq(db: Session, query: str) -> dict[str, Any]:

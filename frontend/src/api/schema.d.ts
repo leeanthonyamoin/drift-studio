@@ -842,6 +842,14 @@ export interface components {
             map_url: string | null;
             /** Waze Url */
             waze_url: string | null;
+            /** Landmarks */
+            landmarks: string | null;
+            /** Commute */
+            commute: string | null;
+            /** Parking */
+            parking: string | null;
+            /** Hours */
+            hours: string | null;
             /** Phone */
             phone: string | null;
             /** Email */

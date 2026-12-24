@@ -27,8 +27,8 @@ export function AboutPage() {
           <p>I've been dancing for almost a decade, a lot of it in the streets. I know how it feels to keep rehearsing even when there's a storm.</p>
           <p>That feeling is what inspired me to build Drift Studio. It isn't just for me. It's for every dancer and dance team who struggles to find a place to rehearse.</p>
           <blockquote>
-            <p lang="fil">“Ngayon meron na tayong sariling studio!”</p>
-            <footer>Now we have our own studio.<br />Lee Anthony Amoin, owner</footer>
+            <p>“Now we have our own studio!”</p>
+            <footer>Lee Anthony Amoin, owner</footer>
           </blockquote>
         </div>
         <figure className="studio-frame">
@@ -60,7 +60,7 @@ export function AboutPage() {
           <p className="studio-eyebrow">Thank you</p>
           <h2 id="thanks-title">The people behind Drift</h2>
           <p>Thank you, Lord, for turning prayers into reality.</p>
-          <p>To my partner, my papa, my family and friends, the kuya who guided and motivated me, and my team, Ruthless Comrades: this studio wouldn't be possible without you.</p>
+          <p>To my partner, my family and friends, the mentor who guided and motivated me, and my team, Ruthless Comrades: this studio wouldn't be possible without you.</p>
           <Link className="studio-link" to="/contact">
             Come visit us <Icon name="arrow" size={18} />
           </Link>

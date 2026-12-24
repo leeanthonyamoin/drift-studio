@@ -57,6 +57,7 @@ export function SiteFooter() {
             <address>
               {data.address}
               {data.floor && <span>{data.floor}</span>}
+              {data.hours && <span>Open {data.hours}</span>}
             </address>
           ) : (
             <p className="foot-muted">The address isn't confirmed yet.</p>

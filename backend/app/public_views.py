@@ -27,11 +27,20 @@ _NAMES = {
     "viber": "Viber",
 }
 
+# Still Unverified Facts for the assistant, but not worth a "not confirmed yet" note on the site:
+# the site has its own booking and contact details.
+_NOT_LISTED = {"viber", "contact_form_url", "booking_url"}
+
 
 def label(key: str) -> str:
     """'commute_directions' -> 'Commute directions'; a few fields get a friendlier name."""
     name = _NAMES.get(key, key.replace("_", " ").replace(".", " ").strip())
     return name[:1].upper() + name[1:]
+
+
+def _clock(hhmm: str) -> str:
+    """'22:00' -> '10:00 PM'."""
+    return datetime.strptime(hhmm, "%H:%M").strftime("%I:%M %p").lstrip("0")
 
 
 def split_style(style: str | None) -> tuple[str, str | None]:
@@ -131,12 +140,16 @@ def contact(db: Session) -> dict[str, Any]:
         "map_search": loc["facts"].get("map_search"),
         "map_url": loc["facts"].get("map_url"),
         "waze_url": loc["facts"].get("waze_url"),
+        "landmarks": loc["facts"].get("landmarks"),
+        "commute": loc["facts"].get("commute_directions"),
+        "parking": loc["facts"].get("parking"),
+        "hours": hours["facts"].get("studio_hours"),
         "phone": con["facts"].get("phone"),
         "email": con["facts"].get("email"),
         "social": {k: v for k, v in social.items() if k != "handle" and isinstance(v, str)},
         "handle": social.get("handle"),
         "website": queries.get_studio_info(db, "about")["facts"].get("website"),
-        "unknown": [label(k) for k in loc["unknown"] + con["unknown"]]
+        "unknown": [label(k) for k in loc["unknown"] + con["unknown"] if k not in _NOT_LISTED]
         + [label(k) for k in hours["unknown"] if k == "studio_hours"],
     }
 
@@ -168,12 +181,12 @@ def rental(db: Session) -> dict[str, Any]:
                 "minimum_notice_hours": v["minimum_notice_hours"],
                 "booking_url": v["booking_url"],
                 "rooms": _rooms(v["spaces"]),
-                "hours_text": f"{h['days'] or 'Daily'}, {h['open']} to {h['close']}" if h["open"] and h["close"] else None,
+                "hours_text": f"{h['days'] or 'Daily'}, {_clock(h['open'])} to {_clock(h['close'])}" if h["open"] and h["close"] else None,
                 # Space rates and capacities already say "Not confirmed yet" on their own card.
                 "unknown": [
                     label(u)
                     for u in v["unknown"]
-                    if u != "availability" and not any(u.startswith(f"{sp['name']} ") for sp in v["spaces"])
+                    if u != "availability" and u not in _NOT_LISTED and not any(u.startswith(f"{sp['name']} ") for sp in v["spaces"])
                 ],
             }
         )
@@ -184,7 +197,8 @@ def rental(db: Session) -> dict[str, Any]:
         "events": grouped.get("events", []),
         "policies": [
             {"topic": t, "title": label(t), "items": items} for t, items in grouped.items() if t not in ("inclusions", "events")
-        ],
+        ]
+        + [{"topic": k, "title": label(k), "items": [v]} for k, v in policies["facts"].items() if isinstance(v, str)],
         "policy_unknown": [label(u) for u in policies["unknown"]],
     }
 

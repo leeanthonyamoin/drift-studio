@@ -8,10 +8,11 @@ Handoff to the studio's staff instead.
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.manage import bookings
-from app.models import Lead, Space, StudioFact
+from app.models import Lead, Space, StudioFact, Venue
 
 HANDOFF_REASONS = ("payment", "complaint", "refund", "special_request", "event", "short_notice", "unclear")
 ONLINE_PURPOSES = ("dance_rehearsal", "photo_shoot", "video_shoot")
@@ -155,7 +156,10 @@ def save_rental_inquiry(db: Session, conversation_id: str | None, now: datetime,
     if purpose not in ONLINE_PURPOSES:
         reason = "event"
     else:
-        notice_hours = (space.venue.min_notice_hours if space else None) or 8
+        venues = [space.venue] if space else list(db.scalars(select(Venue)))
+        notice_hours = venues[0].min_notice_hours if len(venues) == 1 else None
+        if notice_hours is None:  # 0 is a real answer: no advance notice needed
+            notice_hours = 8
         reason = "short_notice" if starts_at - now < timedelta(hours=notice_hours) else None
 
     warnings = []
@@ -195,6 +199,10 @@ def save_rental_inquiry(db: Session, conversation_id: str | None, now: datetime,
         )
         result["contact_channels"] = contact_channels(db, reason)
     else:
-        result["next_step"] = "To actually book, use the venue's booking page and 'Reserve & pay'. Full payment confirms it."
         result["booking_url"] = space.venue.booking_url if space else None
+        result["next_step"] = (
+            "To actually book, use the venue's booking page and 'Reserve & pay'. Full payment confirms it."
+            if result["booking_url"]
+            else "The studio's staff check the date and contact the visitor to confirm. There is no online booking page."
+        )
     return result

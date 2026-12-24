@@ -69,6 +69,10 @@ class ContactOut(BaseModel):
     map_search: str | None
     map_url: str | None  # Google Maps
     waze_url: str | None
+    landmarks: str | None
+    commute: str | None
+    parking: str | None
+    hours: str | None
     phone: str | None
     email: str | None
     social: dict[str, str]

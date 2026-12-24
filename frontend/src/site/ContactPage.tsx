@@ -23,6 +23,23 @@ export function ContactPage() {
               ) : (
                 <p className="muted">The address isn't confirmed yet.</p>
               )}
+              <dl className="facts">
+                {(
+                  [
+                    ["Open", data.hours],
+                    ["Landmark", data.landmarks],
+                    ["Getting here", data.commute],
+                    ["Parking", data.parking],
+                  ] as const
+                )
+                  .filter(([, value]) => value)
+                  .map(([name, value]) => (
+                    <div key={name}>
+                      <dt>{name}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+              </dl>
               {data.map_url || data.waze_url ? (
                 <div className="actions-row">
                   {data.map_url && (

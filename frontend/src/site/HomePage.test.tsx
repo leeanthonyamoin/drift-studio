@@ -21,6 +21,10 @@ const CONTACT = {
   map_search: null,
   map_url: "https://maps.example/drift",
   waze_url: "https://waze.example/drift",
+  landmarks: null,
+  commute: null,
+  parking: "Free parking.",
+  hours: "8:00 AM to 10:00 PM",
   phone: "0900 123 4567",
   email: "driftstudioph@gmail.com",
   social: { facebook: "https://facebook.com/driftstudioph", tiktok: "https://tiktok.com/@driftstudioph" },
@@ -71,6 +75,8 @@ test("contact has Google Maps and Waze links, and the socials as icons", async (
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Contact$/);
   expect(await screen.findByRole("link", { name: "Google Maps" })).toHaveAttribute("href", CONTACT.map_url);
   expect(screen.getByRole("link", { name: "Waze" })).toHaveAttribute("href", CONTACT.waze_url);
+  expect(screen.getByText("Parking").nextSibling).toHaveTextContent("Free parking.");
+  expect(screen.queryByText("Landmark")).toBeNull(); // nothing to say, so no row
   const tiktok = screen.getByRole("link", { name: "TikTok" });
   expect(tiktok).toHaveTextContent(/^$/);
   expect(tiktok.querySelector("svg")).not.toBeNull();

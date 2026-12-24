@@ -71,13 +71,13 @@ export function RentalPage() {
                   {v.minimum_booking_hours != null && (
                     <div>
                       <dt>Minimum booking</dt>
-                      <dd>{num(v.minimum_booking_hours)} hours</dd>
+                      <dd>{num(v.minimum_booking_hours)} {v.minimum_booking_hours === 1 ? "hour" : "hours"}</dd>
                     </div>
                   )}
-                  {!!v.minimum_notice_hours && (
+                  {v.minimum_notice_hours != null && (
                     <div>
                       <dt>Book ahead</dt>
-                      <dd>At least {num(v.minimum_notice_hours)} hours</dd>
+                      <dd>{v.minimum_notice_hours ? `At least ${num(v.minimum_notice_hours)} hours` : "Any time, if the date is available"}</dd>
                     </div>
                   )}
                 </dl>
