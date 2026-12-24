@@ -67,6 +67,14 @@ Fill in `OPENAI_API_KEY`, `OPENAI_MODEL` and `ASSISTANT_SERVICE_TOKEN` (the same
 
 To run it with the backend and Postgres in Docker, see the [main README](../README.md#run-it-with-docker).
 
+## Python packages
+
+The Docker image installs the exact versions in `requirements.lock`, checked against their hashes. After changing `requirements.txt`, or to update packages, run this here (needs [uv](https://docs.astral.sh/uv/)) and commit the result:
+
+```powershell
+uv pip compile requirements.txt --universal --python-version 3.12 --generate-hashes --upgrade -o requirements.lock
+```
+
 ## Tests
 
 ```powershell
