@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-rou
 
 import { CHAT_ENABLED } from "../lib/chat";
 import { useScrolled } from "../lib/useScrolled";
+import { useScrollFade } from "../lib/useScrollFade";
 import { startWidget } from "../widget/boot";
 import { BackToOwner } from "./BackToOwner";
 import { PAGE, PAGES } from "./pages";
@@ -51,6 +52,8 @@ export function SiteLayout() {
   const overHero = pathname === "/";
   const scrolled = useScrolled();
   const headerClass = ["topbar", overHero && "over-hero", overHero && !scrolled && "is-clear"].filter(Boolean).join(" ");
+
+  useScrollFade();
 
   // A link to another page starts at its top; Back and Forward keep their place.
   const byLink = useNavigationType() !== "POP";
