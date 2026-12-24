@@ -70,7 +70,10 @@ export function BookClass({ c, onClose, onBooked }: { c: ScheduleClass; onClose:
           </select>
         </label>
       </div>
-      <p className="fine">Demo site: what you enter is saved for this demo only and is not a real booking.</p>
+      <p className="fine">
+        Demo site: what you enter is saved for this demo only and is not a real booking. See the{" "}
+        <a href="/privacy" target="_blank">Privacy Policy</a> and <a href="/terms" target="_blank">Terms & Conditions</a>.
+      </p>
     </FormModal>
   );
 }

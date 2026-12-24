@@ -4,7 +4,7 @@ import { publicApi } from "../api";
 import { CHAT_ENABLED } from "../lib/chat";
 import { useLoad } from "../lib/useLoad";
 import { Icon, socialName as label } from "./Icon";
-import { PAGES } from "./pages";
+import { LEGAL_PAGES, PAGES } from "./pages";
 import { SocialLinks } from "./SocialLinks";
 
 /** The site footer: page links, socials and contact, where to find the studio, and the demo line. */
@@ -72,7 +72,12 @@ export function SiteFooter() {
       </div>
 
       <div className="foot-bar">
-        <p>© {year} Drift Studio</p>
+        <div className="foot-legal">
+          <p>© {year} Drift Studio</p>
+          {LEGAL_PAGES.map((p) => (
+            <Link key={p.key} to={p.href}>{p.title}</Link>
+          ))}
+        </div>
         <p className="foot-demo">Demo site. Nothing here is a real booking.</p>
         <div className="foot-end">
           <SocialLinks social={data?.social ?? {}} className="foot-icon" size={20} />

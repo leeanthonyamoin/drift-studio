@@ -14,6 +14,7 @@ function mount() {
     greeting: "Hi! Ask me anything.",
     suggestions: ["Classes this week"],
     notice: "Nothing here is a real booking.",
+    privacyUrl: "/privacy",
   });
   return { widget, root: widget.host.shadowRoot! };
 }
@@ -29,7 +30,8 @@ test("opens on the launcher with the greeting and the notice", () => {
   root.querySelector<HTMLButtonElement>(".launcher")!.click();
   expect(panel.hidden).toBe(false);
   expect(root.querySelector(".msg.bot")!.textContent).toBe("Hi! Ask me anything.");
-  expect(root.querySelector(".fineprint")!.textContent).toBe("Nothing here is a real booking.");
+  expect(root.querySelector(".fineprint")!.textContent).toBe("Nothing here is a real booking. Privacy Policy");
+  expect(root.querySelector(".fineprint a")!.getAttribute("href")).toBe("/privacy");
 });
 
 test("ask() sends the question, shows the reply and saves both", async () => {

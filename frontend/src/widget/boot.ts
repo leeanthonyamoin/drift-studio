@@ -14,7 +14,7 @@ declare global {
 
 /**
  * @param apiBase  The backend's address ("" = this site, through its /api proxy).
- * @param assetBase  Where /brand/drift-mark.png is served (the frontend's origin).
+ * @param assetBase  Where /brand/drift-mark.png and /privacy are served (the frontend's origin).
  */
 export function startWidget(apiBase: string, assetBase: string): Widget {
   if (window.driftChat) return window.driftChat; // embedded twice, or a page re-rendered
@@ -29,6 +29,7 @@ export function startWidget(apiBase: string, assetBase: string): Widget {
       "Hi! I'm the Drift Studio assistant. I can help with dance classes, workshops, Zumba and renting the studio for rehearsals or events. What would you like to know?",
     suggestions: ["What does Drift Studio offer?", "Classes this week", "Can I rent the studio for an event?", "Where is the studio?"],
     notice: "Demo assistant. Nothing here is a real booking. Anything you share is saved for this demo only.",
+    privacyUrl: new URL("/privacy", assetBase).href,
   });
   return window.driftChat;
 }

@@ -18,6 +18,7 @@ import { ClassesPage } from "./site/ClassesPage";
 import { ContactPage } from "./site/ContactPage";
 import { FaqsPage } from "./site/FaqsPage";
 import { HomePage } from "./site/HomePage";
+import { PrivacyPage, TermsPage } from "./site/LegalPages";
 import { NotFoundPage } from "./site/NotFoundPage";
 import { RentalPage } from "./site/RentalPage";
 import { SiteLayout } from "./site/SiteLayout";
@@ -32,6 +33,8 @@ export function AppRoutes() {
         <Route path="rental" element={<RentalPage />} />
         <Route path="contact" element={<ContactPage />} />
         <Route path="faqs" element={<FaqsPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="terms" element={<TermsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="owner_login" element={<LoginPage />} />

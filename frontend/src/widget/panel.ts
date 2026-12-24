@@ -20,6 +20,8 @@ export type WidgetOptions = {
   greeting: string;
   suggestions: string[];
   notice: string;
+  /** The site's privacy policy, linked after the notice. */
+  privacyUrl: string;
 };
 
 export type Widget = {
@@ -45,7 +47,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function mountWidget({ api, history = null, css, logoUrl, title, subtitle, greeting, suggestions, notice }: WidgetOptions): Widget {
+export function mountWidget({ api, history = null, css, logoUrl, title, subtitle, greeting, suggestions, notice, privacyUrl }: WidgetOptions): Widget {
   const host = el("div", { id: "drift-chat-widget" });
   const root = host.attachShadow({ mode: "open" });
   document.body.append(host);
@@ -68,7 +70,7 @@ export function mountWidget({ api, history = null, css, logoUrl, title, subtitle
     log,
     chips,
     composer,
-    el("p", { class: "fineprint" }, [notice]),
+    el("p", { class: "fineprint" }, [notice, " ", el("a", { href: privacyUrl, target: "_blank", rel: "noopener" }, ["Privacy Policy"])]),
   ]);
   const launcher = el("button", { type: "button", class: "launcher", "aria-label": `Chat with ${title}`, "aria-expanded": "false", html: ICON_CHAT });
 

@@ -17,7 +17,13 @@ export const PAGES: PageLink[] = [
   { key: "faqs", title: "FAQs", description: "Common questions about the studio.", href: "/faqs", icon: "help" },
 ];
 
-export const PAGE = Object.fromEntries(PAGES.map((p) => [p.key, p])) as Record<string, PageLink>;
+/** Linked from the footer and the forms, not the menu. */
+export const LEGAL_PAGES = [
+  { key: "privacy", title: "Privacy Policy", href: "/privacy" },
+  { key: "terms", title: "Terms & Conditions", href: "/terms" },
+];
+
+export const PAGE: Record<string, { title: string }> = Object.fromEntries([...PAGES, ...LEGAL_PAGES].map((p) => [p.key, p]));
 
 /** People-free photos from the owner's studio gallery, shown on the rental page, largest first. */
 export const GALLERY = [

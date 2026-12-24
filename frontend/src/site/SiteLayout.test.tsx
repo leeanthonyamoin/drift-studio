@@ -80,3 +80,16 @@ test("About is a page of its own, and the menu marks it instead of Home", () => 
 test("pages without a photo behind the header keep it solid", () => {
   expect(renderAt("/classes")).not.toHaveClass("is-clear");
 });
+
+test.each([
+  ["/privacy", "Privacy Policy", "What the site collects"],
+  ["/terms", "Terms & Conditions", "Bookings are not real"],
+])("%s has its own page, linked from the footer but not the menu", (path, title, section) => {
+  mockApi({ "GET /public/contact": { status: 500, body: {} } });
+  render(<MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
+  expect(screen.getByRole("heading", { name: section })).toBeInTheDocument();
+  expect(document.title).toBe(`${title} · Drift Studio`);
+  expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: title })).toHaveAttribute("href", path);
+  expect(within(screen.getByRole("navigation", { name: "Studio pages" })).queryByRole("link", { name: title })).toBeNull();
+});
