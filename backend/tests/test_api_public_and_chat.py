@@ -6,6 +6,7 @@ from app.api import chat as chat_api
 from app.chat.service import ChatService
 from app.config import Settings
 from app.manage import announcements
+from app.models import StudioFact
 from app.ratelimit import RateLimiter
 from tests.conftest import FakeAssistant, reply_turn
 
@@ -14,7 +15,7 @@ def test_home_has_name_tagline_and_active_announcements(client, db):
     announcements.create(db, announcements.AnnouncementInput("Holiday hours: 10 AM to 3 PM on Dec 24.", "2026-12-20", "2026-12-26"))
     announcements.create(db, announcements.AnnouncementInput("Old news", "2026-01-01", "2026-01-02"))
     data = client.get("/api/v1/public/home").json()
-    assert data["name"] and all(isinstance(o, str) for o in data["offerings"])
+    assert data["name"] and "description" in data and all(isinstance(o, str) for o in data["offerings"])
     assert [a["message"] for a in data["announcements"]] == ["Holiday hours: 10 AM to 3 PM on Dec 24."]
 
 
@@ -34,6 +35,16 @@ def test_contact_rental_and_faqs_load(client):
     assert rental["venues"] and rental["venues"][0]["rooms"]
     faqs = client.get("/api/v1/public/faqs").json()
     assert faqs["answered"] and all(f["answer"] for f in faqs["answered"])
+
+
+def test_contact_has_the_map_links_once_they_are_confirmed(client, db):
+    assert client.get("/api/v1/public/contact").json()["map_url"] is None
+    db.merge(StudioFact(key="location.map_url", value="https://maps.example/drift", verified=True))
+    db.merge(StudioFact(key="location.waze_url", value="https://waze.example/drift", verified=True))
+    db.commit()
+    contact = client.get("/api/v1/public/contact").json()
+    assert (contact["map_url"], contact["waze_url"]) == ("https://maps.example/drift", "https://waze.example/drift")
+    assert "Google Maps link" not in contact["unknown"]
 
 
 def test_public_data_never_shows_unverified_values(client):

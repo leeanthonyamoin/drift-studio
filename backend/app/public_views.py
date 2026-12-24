@@ -20,7 +20,8 @@ _LEVEL = re.compile(r"^(?P<style>.*?)\s*\((?P<level>[^)]+)\)\s*$")
 
 _NAMES = {
     "booking_url": "booking page",
-    "map_url": "map link",
+    "map_url": "Google Maps link",
+    "waze_url": "Waze link",
     "contact_form_url": "contact form",
     "studio_hours": "studio hours",
     "viber": "Viber",
@@ -58,6 +59,7 @@ def home(db: Session, today: date) -> dict[str, Any]:
     return {
         "name": _fact(db, "studio.name") or "Drift Studio",
         "tagline": _fact(db, "studio.tagline"),
+        "description": _fact(db, "studio.description"),
         "offerings": _offerings(db),
         "announcements": [
             {"id": a.id, "message": a.message, "starts_on": a.starts_on, "ends_on": a.ends_on}
@@ -128,6 +130,7 @@ def contact(db: Session) -> dict[str, Any]:
         "floor": loc["facts"].get("floor"),
         "map_search": loc["facts"].get("map_search"),
         "map_url": loc["facts"].get("map_url"),
+        "waze_url": loc["facts"].get("waze_url"),
         "phone": con["facts"].get("phone"),
         "email": con["facts"].get("email"),
         "social": {k: v for k, v in social.items() if k != "handle" and isinstance(v, str)},

@@ -1,9 +1,10 @@
 import { useEffect, type ReactNode } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 
 import { useScrolled } from "../lib/useScrolled";
 import { startWidget } from "../widget/boot";
-import { PAGE, PAGES } from "./pages";
+import { BackToOwner } from "./BackToOwner";
+import { ABOUT, PAGE, PAGES } from "./pages";
 import { SiteFooter } from "./SiteFooter";
 
 /** Open the chat widget with a question already sent. */
@@ -43,9 +44,16 @@ export function LoadError({ message }: { message: string }) {
 export function SiteLayout() {
   // Over the home page's photo the header starts clear and turns solid on scroll.
   // The other pages have a light background, where its white text needs the solid bar.
-  const overHero = useLocation().pathname === "/";
+  const { pathname, hash } = useLocation();
+  const overHero = pathname === "/";
   const scrolled = useScrolled();
   const headerClass = ["topbar", overHero && "over-hero", overHero && !scrolled && "is-clear"].filter(Boolean).join(" ");
+
+  // A link to another page starts at its top; Back and Forward keep their place.
+  const byLink = useNavigationType() !== "POP";
+  useEffect(() => {
+    if (byLink && !hash) window.scrollTo(0, 0);
+  }, [pathname, hash, byLink]);
 
   // The chat bubble belongs to the public pages; owner screens hide it.
   useEffect(() => {
@@ -70,6 +78,7 @@ export function SiteLayout() {
           <NavLink to="/" end>
             Home
           </NavLink>
+          <Link to={ABOUT.href}>{ABOUT.title}</Link>
           {PAGES.map((p) => (
             <NavLink key={p.key} to={p.href}>
               {p.title}
@@ -81,6 +90,7 @@ export function SiteLayout() {
       <Outlet />
 
       <SiteFooter />
+      <BackToOwner />
     </>
   );
 }

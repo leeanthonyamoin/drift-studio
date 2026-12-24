@@ -4,7 +4,7 @@
 
 The website for Drift Studio, a dance studio in Taytay, Rizal that offers dance classes, workshops, Zumba and studio rental. It has three parts:
 
-- **The public site:** Home, Classes (with class booking), Studio rental, Contact and FAQs, all read from the backend.
+- **The public site:** Home (with an About section), Classes (with class booking), Studio rental, Contact and FAQs, all read from the backend.
 - **The owner screens** at `/owner`: leads and chat history, classes, coaches, bookings, studio details, FAQs, announcements, data health and the embed code.
 - **The chat widget:** a bubble in the corner, built as its own small script that any site can embed.
 

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 
+import { ownerReturn } from "../lib/ownerReturn";
 import { mockApi } from "../test/fetch";
 import { SiteLayout } from "./SiteLayout";
 
@@ -38,6 +39,27 @@ test("on the home page the header is clear at the top and solid once scrolled", 
 test("the site never links to the owner login", () => {
   renderAt("/");
   expect(screen.queryByRole("link", { name: /owner|edit/i })).toBeNull();
+});
+
+test("an owner who came from an owner screen gets a button back to it", async () => {
+  ownerReturn.set("/owner/bookings");
+  mockApi({ "GET /auth/me": { body: { username: "admin" } }, "GET /public/contact": { status: 500, body: {} } });
+  render(<MemoryRouter><SiteLayout /></MemoryRouter>);
+  expect(await screen.findByRole("link", { name: "Back to owner" })).toHaveAttribute("href", "/owner/bookings");
+});
+
+test("no button once logged out, and none for an owner who didn't come from an owner screen", async () => {
+  ownerReturn.set("/owner");
+  const loggedOut = mockApi({ "GET /auth/me": { status: 401, body: {} }, "GET /public/contact": { status: 500, body: {} } });
+  const { unmount } = render(<MemoryRouter><SiteLayout /></MemoryRouter>);
+  await vi.waitFor(() => expect(loggedOut.mock.calls.some(([url]) => url === "/api/v1/auth/me")).toBe(true));
+  expect(screen.queryByRole("link", { name: "Back to owner" })).toBeNull();
+  unmount();
+
+  ownerReturn.clear();
+  const fetch = mockApi({ "GET /auth/me": { body: { username: "admin" } }, "GET /public/contact": { status: 500, body: {} } });
+  render(<MemoryRouter><SiteLayout /></MemoryRouter>);
+  expect(fetch.mock.calls.some(([url]) => url === "/api/v1/auth/me")).toBe(false);
 });
 
 test("pages without a photo behind the header keep it solid", () => {

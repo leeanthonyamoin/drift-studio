@@ -51,7 +51,8 @@
     "address": "Brgy. 3 Manila East, Compound Don Hilario Cruz Ave, Taytay, 1920 Rizal",
     "floor": "2nd floor of the Holidays Shopping Studio & Live Studio Building",
     "map_search": "Search \"Drift Studio PH\" on Google Maps, or pin \"Holidays Shopping and Live Studio\" or \"Holidayscafe\".",
-    "map_url": "TODO_VERIFY",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Drift%20Studio%20PH%20Taytay%20Rizal",
+    "waze_url": "https://waze.com/ul?ll=14.5560881%2C121.1344807&navigate=yes",
     "landmarks": "TODO_VERIFY",
     "parking": "TODO_VERIFY",
     "commute_directions": "TODO_VERIFY"

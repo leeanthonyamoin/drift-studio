@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 
+import { ownerReturn } from "../lib/ownerReturn";
 import { mockApi } from "../test/fetch";
 import { LoginPage } from "./LoginPage";
 import { OwnerLayout, useOwner } from "./OwnerLayout";
@@ -72,7 +73,10 @@ test("log out ends the session", async () => {
   const fetch = mockApi({ "GET /auth/me": { body: { username: "admin" } }, "POST /auth/logout": { status: 204 } });
   show();
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Log out" }));
+  const logout = await screen.findByRole("button", { name: "Log out" });
+  expect(ownerReturn.get()).toBe("/owner"); // the site can lead back here
+  await user.click(logout);
   expect(await screen.findByRole("button", { name: "Log in" })).toBeInTheDocument();
+  expect(ownerReturn.get()).toBeNull();
   expect(fetch.mock.calls.some(([url, init]) => url === "/api/v1/auth/logout" && init?.method === "POST")).toBe(true);
 });

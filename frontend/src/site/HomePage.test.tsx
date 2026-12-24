@@ -1,13 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 
 import { mockApi } from "../test/fetch";
+import { ContactPage } from "./ContactPage";
 import { HomePage } from "./HomePage";
 import { SiteFooter } from "./SiteFooter";
 
 const HOME = {
   name: "Drift Studio",
   tagline: "To move with style, to dance in your own rhythm.",
+  description: "A place to grow skills.",
   offerings: ["Dance classes", "Zumba"],
   announcements: [{ id: 1, message: "Holiday hours on Dec 24.", starts_on: "2026-12-20", ends_on: null }],
 };
@@ -16,7 +19,8 @@ const CONTACT = {
   address: "Taytay, Rizal",
   floor: "2nd floor",
   map_search: null,
-  map_url: null,
+  map_url: "https://maps.example/drift",
+  waze_url: "https://waze.example/drift",
   phone: "0900 123 4567",
   email: "driftstudioph@gmail.com",
   social: { facebook: "https://facebook.com/driftstudioph", tiktok: "https://tiktok.com/@driftstudioph" },
@@ -38,7 +42,7 @@ test("hero is just the wordmark and two round buttons: Classes and Rental", asyn
 test("the statement section has the tagline and the offerings; the photo links to the rental page", async () => {
   mockApi({ "GET /public/home": { body: HOME } });
   render(<MemoryRouter><HomePage /></MemoryRouter>);
-  const statement = screen.getByRole("region", { name: "About Drift Studio" });
+  const statement = screen.getByRole("region", { name: "What we do" });
   expect(await within(statement).findByText(HOME.tagline)).toBeInTheDocument();
   const offers = within(statement).getByRole("list", { name: "What the studio offers" });
   expect(within(offers).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["01Dance classes", "02Zumba"]);
@@ -47,11 +51,36 @@ test("the statement section has the tagline and the offerings; the photo links t
   expect(screen.getByRole("status")).toHaveTextContent("Holiday hours on Dec 24.");
 });
 
+test("the About link and the hero's arrow glide to their sections", async () => {
+  mockApi({ "GET /public/home": { body: HOME } });
+  const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+  render(<MemoryRouter initialEntries={["/#about"]}><HomePage /></MemoryRouter>);
+  const about = screen.getByRole("region", { name: "About Drift Studio" });
+  expect(await within(about).findByText("A place to grow skills.")).toBeInTheDocument();
+  expect(scroll.mock.contexts).toEqual([about]);
+
+  await userEvent.click(screen.getByRole("link", { name: "Scroll down" }));
+  expect(scroll).toHaveBeenLastCalledWith({ behavior: "smooth" });
+  expect(scroll.mock.contexts[1]).toBe(screen.getByRole("region", { name: "What we do" }));
+  scroll.mockRestore();
+});
+
+test("contact has Google Maps and Waze links, and the socials as icons", async () => {
+  mockApi({ "GET /public/contact": { body: CONTACT } });
+  render(<MemoryRouter><ContactPage /></MemoryRouter>);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/^Contact$/);
+  expect(await screen.findByRole("link", { name: "Google Maps" })).toHaveAttribute("href", CONTACT.map_url);
+  expect(screen.getByRole("link", { name: "Waze" })).toHaveAttribute("href", CONTACT.waze_url);
+  const tiktok = screen.getByRole("link", { name: "TikTok" });
+  expect(tiktok).toHaveTextContent(/^$/);
+  expect(tiktok.querySelector("svg")).not.toBeNull();
+});
+
 test("footer lists every page, the studio's contacts and the demo line", async () => {
   mockApi({ "GET /public/contact": { body: CONTACT } });
   render(<MemoryRouter><SiteFooter /></MemoryRouter>);
   const nav = screen.getByRole("navigation", { name: "Footer" });
-  expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "Classes", "Studio rental", "Contact and location", "FAQs"]);
+  expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Home", "About", "Classes", "Studio rental", "Contact", "FAQs"]);
   expect(await screen.findByRole("link", { name: "driftstudioph@gmail.com" })).toHaveAttribute("href", "mailto:driftstudioph@gmail.com");
   expect(screen.getByRole("link", { name: "0900 123 4567" })).toHaveAttribute("href", "tel:09001234567");
   expect(screen.getAllByRole("link", { name: "TikTok" })).toHaveLength(2); // text link and icon

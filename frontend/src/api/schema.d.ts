@@ -840,6 +840,8 @@ export interface components {
             map_search: string | null;
             /** Map Url */
             map_url: string | null;
+            /** Waze Url */
+            waze_url: string | null;
             /** Phone */
             phone: string | null;
             /** Email */
@@ -990,6 +992,8 @@ export interface components {
             name: string;
             /** Tagline */
             tagline: string | null;
+            /** Description */
+            description: string | null;
             /** Offerings */
             offerings: string[];
             /** Announcements */

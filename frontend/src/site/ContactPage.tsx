@@ -1,7 +1,8 @@
 import { publicApi } from "../api";
 import { useLoad } from "../lib/useLoad";
-import { Icon, Pending, socialName } from "./Icon";
+import { Icon, Pending } from "./Icon";
 import { LoadError, PageHead } from "./SiteLayout";
+import { SocialLinks } from "./SocialLinks";
 
 export function ContactPage() {
   const { data, error } = useLoad(publicApi.contact);
@@ -22,11 +23,18 @@ export function ContactPage() {
               ) : (
                 <p className="muted">The address isn't confirmed yet.</p>
               )}
-              {data.map_url ? (
+              {data.map_url || data.waze_url ? (
                 <div className="actions-row">
-                  <a className="btn" href={data.map_url} target="_blank" rel="noopener">
-                    Open in Maps <Icon name="external" size={16} />
-                  </a>
+                  {data.map_url && (
+                    <a className="btn" href={data.map_url} target="_blank" rel="noopener">
+                      <Icon name="pin" size={18} /> Google Maps
+                    </a>
+                  )}
+                  {data.waze_url && (
+                    <a className="btn ghost" href={data.waze_url} target="_blank" rel="noopener">
+                      <Icon name="route" size={18} /> Waze
+                    </a>
+                  )}
                 </div>
               ) : (
                 data.map_search && (
@@ -66,11 +74,7 @@ export function ContactPage() {
                 <>
                   <h3>{data.handle ?? "Socials"}</h3>
                   <div className="actions-row">
-                    {Object.entries(data.social).map(([name, url]) => (
-                      <a key={name} className="btn ghost" href={url} target="_blank" rel="noopener">
-                        {socialName(name)} <Icon name="external" size={16} />
-                      </a>
-                    ))}
+                    <SocialLinks social={data.social} className="social-btn" size={24} />
                   </div>
                 </>
               )}

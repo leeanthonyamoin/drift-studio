@@ -22,6 +22,7 @@ class PublicAnnouncement(BaseModel):
 class HomeOut(BaseModel):
     name: str
     tagline: str | None
+    description: str | None
     offerings: list[str]  # e.g. Dance classes, Zumba; empty until the owner confirms them
     announcements: list[PublicAnnouncement]
 
@@ -66,7 +67,8 @@ class ContactOut(BaseModel):
     address: str | None
     floor: str | None
     map_search: str | None
-    map_url: str | None
+    map_url: str | None  # Google Maps
+    waze_url: str | None
     phone: str | None
     email: str | None
     social: dict[str, str]

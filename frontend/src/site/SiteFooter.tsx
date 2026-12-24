@@ -2,9 +2,9 @@ import { Link } from "react-router";
 
 import { publicApi } from "../api";
 import { useLoad } from "../lib/useLoad";
-import { Icon, SOCIAL_ICONS, socialName as label } from "./Icon";
-import { PAGES } from "./pages";
-
+import { Icon, socialName as label } from "./Icon";
+import { ABOUT, PAGES } from "./pages";
+import { SocialLinks } from "./SocialLinks";
 
 /** The site footer: page links, socials and contact, where to find the studio, and the demo line. */
 export function SiteFooter() {
@@ -30,6 +30,7 @@ export function SiteFooter() {
           <h2>Explore</h2>
           <ul role="list">
             <li><Link to="/">Home</Link></li>
+            <li><Link to={ABOUT.href}>{ABOUT.title}</Link></li>
             {PAGES.map((p) => (
               <li key={p.key}>
                 <Link to={p.href}>{p.title}</Link>
@@ -71,13 +72,7 @@ export function SiteFooter() {
         <p>© {year} Drift Studio</p>
         <p className="foot-demo">Demo site. Nothing here is a real booking.</p>
         <div className="foot-end">
-          {social
-            .filter(([name]) => SOCIAL_ICONS[name])
-            .map(([name, url]) => (
-              <a key={name} className="foot-icon" href={url} target="_blank" rel="noopener" aria-label={label(name)}>
-                <Icon name={SOCIAL_ICONS[name]} size={20} />
-              </a>
-            ))}
+          <SocialLinks social={data?.social ?? {}} className="foot-icon" size={20} />
         </div>
       </div>
     </footer>

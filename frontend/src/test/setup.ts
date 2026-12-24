@@ -10,6 +10,10 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false;
 };
 
+// jsdom doesn't lay pages out, so it has no scrolling either.
+Element.prototype.scrollIntoView ??= () => undefined;
+window.scrollTo = () => undefined;
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

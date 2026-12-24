@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 
 import { ApiError, authApi, type Owner } from "../api";
+import { ownerReturn } from "../lib/ownerReturn";
 import "./owner.css";
 
 type Flash = { kind: "ok" | "error"; text: string } | null;
@@ -49,6 +50,12 @@ export function OwnerLayout() {
   }, []);
 
   useEffect(() => setNotice(null), [pathname]);
+
+  // Lets the site show "Back to owner", leading to this screen.
+  useEffect(() => {
+    if (owner) ownerReturn.set(pathname);
+    else if (owner === null) ownerReturn.clear();
+  }, [owner, pathname]);
 
   const flash = useCallback((kind: "ok" | "error", text: string) => setNotice({ kind, text }), []);
 

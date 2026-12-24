@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { publicApi } from "../api";
+import { scrollToSection } from "../lib/scroll";
 import { useLoad } from "../lib/useLoad";
 import { useReveal } from "../lib/useReveal";
 import { Icon, type IconName } from "./Icon";
@@ -13,12 +14,19 @@ const HERO_LINKS: { href: string; label: string; icon: IconName }[] = [
 ];
 
 export function HomePage() {
-  const { data } = useLoad(publicApi.home);
+  const { data, error } = useLoad(publicApi.home);
+  const { hash, key } = useLocation();
+  const loaded = !!(data || error);
   const statement = useReveal<HTMLElement>();
+  const about = useReveal<HTMLElement>();
   const studio = useReveal<HTMLElement>();
   useEffect(() => {
     document.title = "Drift Studio";
   }, []);
+  // "/#about": wait for the text above the section, then glide to it. `key` makes a second click work too.
+  useEffect(() => {
+    if (hash && loaded) scrollToSection(hash.slice(1));
+  }, [hash, key, loaded]);
 
   return (
     <main id="main" className="home">
@@ -47,7 +55,15 @@ export function HomePage() {
             ))}
           </nav>
         </div>
-        <a className="hero-scroll" href="#statement" aria-label="Scroll down">
+        <a
+          className="hero-scroll"
+          href="#statement"
+          aria-label="Scroll down"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSection("statement");
+          }}
+        >
           <span />
         </a>
       </section>
@@ -66,7 +82,7 @@ export function HomePage() {
       )}
 
       {/* 2. What Drift is: the tagline and the offerings, revealed as you scroll. */}
-      <section id="statement" className="statement" ref={statement} aria-label="About Drift Studio">
+      <section id="statement" className="statement" ref={statement} aria-label="What we do">
         <div className="statement-inner">
           {data?.tagline && <p className="statement-line reveal">{data.tagline}</p>}
           {!!data?.offerings.length && (
@@ -82,7 +98,22 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. The room itself. */}
+      {/* 3. About: the studio in its own words (Studio > About the studio > Description). */}
+      <section id="about" className="about" ref={about} aria-labelledby="about-title">
+        <div className="about-copy reveal">
+          <p className="studio-eyebrow">About</p>
+          <h2 id="about-title">About Drift Studio</h2>
+          {data?.description && <p className="about-text">{data.description}</p>}
+          <Link className="studio-link" to="/classes">
+            See this week's classes <Icon name="arrow" size={18} />
+          </Link>
+        </div>
+        <figure className="studio-frame reveal" style={{ transitionDelay: ".12s" }}>
+          <img src="/photos/gallery/sign-and-speakers.jpg" width={800} height={600} loading="lazy" alt="The lit Drift Studio sign with the speakers beside the mirror wall." />
+        </figure>
+      </section>
+
+      {/* 4. The room itself. */}
       <section className="studio-shot" ref={studio} aria-labelledby="studio-title">
         <figure className="studio-frame reveal">
           <img src="/photos/gallery/hall-evening.jpg" width={800} height={600} loading="lazy" alt="The Drift Studio dance hall in the evening, with dimmed lights and spotlights on the sign." />
