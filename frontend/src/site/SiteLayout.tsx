@@ -70,6 +70,11 @@ export function SiteLayout() {
       <a className="skip" href="#main">
         Skip to content
       </a>
+      <aside className="closed-banner" aria-label="Studio notice">
+        <p>
+          <strong>Drift Studio is now closed.</strong> This website is for portfolio purposes only.
+        </p>
+      </aside>
       <header className={headerClass}>
         <Link className="brand" to="/" aria-label="Drift Studio home">
           <img src="/brand/drift-mark-light.png" alt="" width={40} height={31} />

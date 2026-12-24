@@ -37,6 +37,11 @@ test("on the home page the header is clear at the top and solid once scrolled", 
   expect(header).toHaveClass("is-clear");
 });
 
+test.each(["/", "/classes"])("%s says the studio is closed and the site is a portfolio", (path) => {
+  renderAt(path);
+  expect(screen.getByRole("complementary", { name: "Studio notice" })).toHaveTextContent("Drift Studio is now closed. This website is for portfolio purposes only.");
+});
+
 test("the site never links to the owner login", () => {
   renderAt("/");
   expect(screen.queryByRole("link", { name: /owner|edit/i })).toBeNull();

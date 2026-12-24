@@ -49,6 +49,11 @@ h1, h2, h3 { margin: 0; font-family: var(--display); text-transform: uppercase; 
 .skip:focus { top: 12px; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 
+/* The studio has closed: said first on every public page, then scrolls away under the top bar. */
+:root { --banner: 44px; --topbar: 64px; }
+@media (max-width: 560px) { :root { --banner: 60px; } }
+.closed-banner { display: grid; place-items: center; min-height: var(--banner); padding: 6px 16px; background: #ffc299; color: #1a1a1a; font-size: 15px; line-height: 1.35; text-align: center; text-wrap: balance; }
+
 /* Top bar: black like the studio sign. On the home page it lies
    over the hero photo, clear until the page scrolls (see SiteLayout). */
 .topbar {
@@ -65,7 +70,7 @@ h1, h2, h3 { margin: 0; font-family: var(--display); text-transform: uppercase; 
   color: #f4f4f2;
   transition: background-color .3s var(--ease);
 }
-.topbar.over-hero { position: fixed; left: 0; right: 0; }
+.topbar.over-hero { height: var(--topbar); margin-bottom: calc(-1 * var(--topbar)); } /* the hero slides up beneath it */
 .topbar.is-clear { background: transparent; backdrop-filter: none; }
 .topbar.is-clear .nav a { color: #f4f4f2; }
 .brand { display: flex; align-items: center; min-height: 44px; }
@@ -132,7 +137,7 @@ main.home { max-width: none; padding: 0; }
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--banner));
   overflow: hidden;
   background: #121211;
   isolation: isolate;
