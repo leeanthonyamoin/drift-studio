@@ -77,6 +77,30 @@ test("About is a page of its own, and the menu marks it instead of Home", () => 
   expect(menu.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
 });
 
+test("the menu button opens the links, and a link, Escape or a press outside closes them", () => {
+  const header = renderAt("/");
+  const button = within(header).getByRole("button", { name: "Open menu" });
+  const isOpen = () => button.getAttribute("aria-expanded") === "true";
+  expect(isOpen()).toBe(false);
+
+  fireEvent.click(button);
+  expect(isOpen()).toBe(true);
+  expect(button).toHaveAccessibleName("Close menu");
+  expect(header).toHaveClass("is-open");
+  expect(header).not.toHaveClass("is-clear");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(isOpen()).toBe(false);
+  expect(button).toHaveFocus();
+
+  fireEvent.click(button);
+  fireEvent.pointerDown(document.body);
+  expect(isOpen()).toBe(false);
+
+  fireEvent.click(button);
+  fireEvent.click(within(header).getByRole("link", { name: "Classes" }));
+  expect(isOpen()).toBe(false);
+});
+
 test("pages without a photo behind the header keep it solid", () => {
   expect(renderAt("/classes")).not.toHaveClass("is-clear");
 });
